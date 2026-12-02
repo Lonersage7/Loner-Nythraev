@@ -1069,17 +1069,18 @@
             </div>
           </div>
 
-          <div class="stack-2" style="padding:0.75rem;background:rgba(9,13,24,0.92);border:1px solid rgba(99,102,241,0.25);">
+          <div class="stack-2-5" style="padding:0.75rem;background:rgba(9,13,24,0.92);border:1px solid rgba(99,102,241,0.25);">
             <p class="font-tech font-bold uppercase text-gold" style="font-size:10px;">MANUAL XP RECALIBRATION</p>
-            <div class="grid grid-2 gap-2-5">
-              <div>
-                <label for="cfg-lifetime-xp" class="field-label font-tech" style="font-size:9px;">LIFETIME XP (LEVEL)</label>
-                <input id="cfg-lifetime-xp" type="number" min="0" class="hud-input font-tech" style="font-size:12px;padding:6px 10px;" />
+            <div>
+              <label for="cfg-lifetime-xp" class="field-label font-tech" style="font-size:10px;">ADJUST TOTAL XP</label>
+              <div class="flex gap-2">
+                <input id="cfg-lifetime-xp" type="number" min="0" class="hud-input font-tech flex-1" style="font-size:13px;padding:7px 10px;" />
+                <button id="btn-save-xp" type="button" class="hud-btn hud-btn-gold font-tech font-bold uppercase shrink-0" style="padding:0 14px;font-size:11px;">SAVE XP</button>
               </div>
-              <div>
-                <label for="cfg-points-balance" class="field-label font-tech" style="font-size:9px;">SHOP BALANCE</label>
-                <input id="cfg-points-balance" type="number" min="0" class="hud-input font-tech" style="font-size:12px;padding:6px 10px;" />
-              </div>
+            </div>
+            <div>
+              <label for="cfg-points-balance" class="field-label font-tech" style="font-size:9px;">SHOP BALANCE (REWARDS POINTS)</label>
+              <input id="cfg-points-balance" type="number" min="0" class="hud-input font-tech" style="font-size:12px;padding:6px 10px;" />
             </div>
           </div>
 
@@ -1166,8 +1167,19 @@
             </label>
           </div>
 
-          <div style="padding-top:12px;border-top:1px solid rgba(99,102,241,0.25);">
-            <div id="reset-stage-1" class="flex items-center justify-between">
+          <div class="stack-3" style="padding-top:12px;border-top:1px solid rgba(99,102,241,0.25);">
+            <div id="reset-progress-stage-1">
+              <button id="btn-reset-progress-ask" type="button" class="hud-btn hud-btn-gold w-full font-tech font-bold uppercase" style="height:40px;font-size:11px;">RESET PROGRESS (KEEP TASKS &amp; LEVELS)</button>
+            </div>
+            <div id="reset-progress-stage-2" class="hidden stack-2-5" style="padding:0.75rem;background:rgba(255,183,3,0.12);border:1px solid rgba(255,183,3,0.5);">
+              <p class="font-tech uppercase text-gold" style="font-size:11px;">RESET XP, STREAKS &amp; COMPLETION HISTORY TO 0? YOUR CUSTOM TASKS, LEVELS &amp; REWARDS WILL STAY INTACT.</p>
+              <div class="flex gap-2">
+                <button id="btn-reset-progress-confirm" type="button" class="flex-1 font-tech font-bold uppercase" style="height:38px;background:#ffb703;color:#050814;font-size:11px;">CONFIRM RESET</button>
+                <button id="btn-reset-progress-cancel" type="button" class="flex-1 font-tech font-bold uppercase" style="height:38px;background:#1e293b;color:#e2e8f0;font-size:11px;">CANCEL</button>
+              </div>
+            </div>
+
+            <div id="reset-stage-1" class="flex items-center justify-between" style="padding-top:6px;">
               <span class="font-tech uppercase" style="font-size:11px;color:#94a3b8;">SYSTEM FACTORY RESET</span>
               <button id="btn-reset-ask" class="font-tech font-bold uppercase text-rose" style="font-size:12px;">PURGE DATA</button>
             </div>
@@ -1461,6 +1473,27 @@
               osc.start(t);
               osc.stop(t + 0.36);
             });
+          } else if (type === 'undo') {
+            // Subtle descending reverse/undo digital chirp
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc1.type = 'triangle';
+            osc2.type = 'sine';
+            osc1.frequency.setValueAtTime(660, now);
+            osc1.frequency.exponentialRampToValueAtTime(360, now + 0.11);
+            osc2.frequency.setValueAtTime(495, now + 0.04);
+            osc2.frequency.exponentialRampToValueAtTime(250, now + 0.16);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.11, now + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc1.connect(g);
+            osc2.connect(g);
+            g.connect(ctx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.12);
+            osc2.start(now + 0.04);
+            osc2.stop(now + 0.19);
           } else {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
@@ -2115,9 +2148,17 @@
         if (compMap[id]) {
           const loggedXp = Number(compMap[id].xp) || pts;
           delete compMap[id];
+          if (Object.keys(compMap).length === 0) {
+            delete state.completions[selectedDate];
+          }
           state.points = Math.max(0, state.points - loggedXp);
           state.lifetimeXp = Math.max(0, state.lifetimeXp - loggedXp);
-          playSciFiSound('click');
+          state.triggeredMilestones = (state.triggeredMilestones || []).filter(mId => {
+            const m = (state.milestones || []).find(x => x.id === mId);
+            return m ? state.lifetimeXp >= (Number(m.xp) || 0) : false;
+          });
+          playSciFiSound('undo');
+          showToast(`[QUEST UNCHECKED] -${loggedXp} ${unit}`);
           persistState();
           renderAll();
           return;
@@ -2355,6 +2396,8 @@
           ? new Date(state.lastSynced).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
           : '--';
         document.getElementById('data-days-count').textContent = Object.keys(state.completions || {}).length;
+        document.getElementById('reset-progress-stage-1').classList.remove('hidden');
+        document.getElementById('reset-progress-stage-2').classList.add('hidden');
         document.getElementById('reset-stage-1').classList.remove('hidden');
         document.getElementById('reset-stage-2').classList.add('hidden');
       }
@@ -2548,6 +2591,24 @@
         applyTheme();
       });
 
+      document.getElementById('btn-save-xp').addEventListener('click', () => {
+        const newXp = Math.max(0, Number(document.getElementById('cfg-lifetime-xp').value) || 0);
+        const prevLv = getLevelStatus(state.lifetimeXp);
+        state.lifetimeXp = newXp;
+        state.triggeredMilestones = (state.milestones || [])
+          .filter(m => state.lifetimeXp >= (Number(m.xp) || 0))
+          .map(m => m.id);
+        const newLv = getLevelStatus(state.lifetimeXp);
+        persistState();
+        renderAll();
+        if (newLv.levelNumber > prevLv.levelNumber) {
+          showCelebration(newLv.current, `LEVEL ${newLv.levelNumber} ACHIEVED`);
+        } else {
+          playSciFiSound('tick');
+        }
+        showToast(`[TOTAL XP SET // ${newXp} ${state.settings.currency || 'XP'}]`);
+      });
+
       document.getElementById('btn-save-general').addEventListener('click', () => {
         state.settings.accent = document.getElementById('cfg-color-picker').value || '#00f0ff';
         state.settings.title = document.getElementById('cfg-title').value.trim() || 'SYSTEM // DISCIPLINE';
@@ -2707,6 +2768,30 @@
         };
         reader.readAsText(file);
         e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-progress-ask').addEventListener('click', () => {
+        document.getElementById('reset-progress-stage-1').classList.add('hidden');
+        document.getElementById('reset-progress-stage-2').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reset-progress-cancel').addEventListener('click', () => {
+        document.getElementById('reset-progress-stage-2').classList.add('hidden');
+        document.getElementById('reset-progress-stage-1').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reset-progress-confirm').addEventListener('click', async () => {
+        state.lifetimeXp = 0;
+        state.points = 0;
+        state.completions = {};
+        state.redemptions = [];
+        state.triggeredMilestones = [];
+        await persistState();
+        playSciFiSound('undo');
+        renderSettingsModal();
+        renderAll();
+        closeModal('modal-settings');
+        showToast('[PROGRESS RESET // TASKS & LEVELS KEPT]');
       });
 
       document.getElementById('btn-reset-ask').addEventListener('click', () => {
