@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="System HUD" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>SYSTEM // Discipline HUD</title>
+
+  <!-- Self-contained inline SVG Apple Touch Icon (upgraded to crisp 180x180 PNG via Canvas on load) -->
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b0f19'/%3E%3Cstop offset='100%25' stop-color='%23161f3a'/%3E%3C/linearGradient%3E%3ClinearGradient id='neon' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f0ff'/%3E%3Cstop offset='55%25' stop-color='%239d4edd'/%3E%3Cstop offset='100%25' stop-color='%2300ff88'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='38' fill='url(%23bg)'/%3E%3Cpath d='M28 46 V28 H46 M134 28 H152 V46 M152 134 V152 H134 M46 152 H28 V134' fill='none' stroke='%2300f0ff' stroke-width='4' stroke-linecap='square' opacity='0.85'/%3E%3Cpolygon points='90,26 146,90 90,154 34,90' fill='rgba(0,240,255,0.08)' stroke='url(%23neon)' stroke-width='5'/%3E%3Cpolygon points='97,46 65,96 89,96 81,136 117,84 92,84' fill='%2300f0ff'/%3E%3C/svg%3E" />
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230b0f19'/%3E%3Cpolygon points='90,26 146,90 90,154 34,90' fill='none' stroke='%2300f0ff' stroke-width='8'/%3E%3Cpolygon points='97,46 65,96 89,96 81,136 117,84 92,84' fill='%2300f0ff'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --accent: #00f0ff;
+      --accent-rgb: 0, 240, 255;
+      --violet: #9d4edd;
+      --emerald: #00ff88;
+      --gold: #ffb703;
+      --rose: #ff4d8d;
+      --bg-base: #0b0f19;
+      --bg-mid: #131a2e;
+      --border-dim: rgba(var(--accent-rgb), 0.28);
+      --glow-sm: 0 0 12px rgba(var(--accent-rgb), 0.42);
+      --glow-md: 0 0 26px rgba(var(--accent-rgb), 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: #0b0f19;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-color: var(--bg-base);
+      color: #eef2ff;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% 0%, rgba(var(--accent-rgb), 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 12%, rgba(157, 78, 221, 0.22), transparent 62%),
+        radial-gradient(ellipse 60% 45% at 50% 100%, rgba(0, 255, 136, 0.08), transparent 60%),
+        linear-gradient(160deg, #0b0f19 0%, #10172a 52%, #131a2e 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(var(--accent-rgb), 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(157, 78, 221, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.24;
+    }
+
+    /* Instant iOS touch response */
+    button, a, label, input, select, textarea,
+    .quest-card, .hud-btn, .nav-btn, .cat-pill, .swatch-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    button:disabled { cursor: not-allowed; opacity: 0.35; }
+    input, select, textarea { font-family: inherit; }
+    h1, h2, h3, h4, p { margin: 0; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    .font-tech {
+      font-family: 'SF Mono', ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .icon-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* Layout Helpers */
+    .shell { width: 100%; max-width: 32rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .grid { display: grid; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1-5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2-5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .stack-1-5 > * + * { margin-top: 0.375rem; }
+    .stack-2 > * + * { margin-top: 0.5rem; }
+    .stack-2-5 > * + * { margin-top: 0.625rem; }
+    .stack-3 > * + * { margin-top: 0.75rem; }
+    .stack-3-5 > * + * { margin-top: 0.875rem; }
+    .stack-4 > * + * { margin-top: 1rem; }
+    .w-full { width: 100%; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-center { text-align: center; }
+    .uppercase { text-transform: uppercase; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-semibold { font-weight: 600; }
+    .line-through { text-decoration: line-through; }
+
+    /* Header with iPhone Dynamic Island / Notch Safe Area */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(11, 15, 25, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.26);
+    }
+
+    .hud-header-inner {
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+
+    /* Main Content with Bottom Safe Area clearance */
+    .hud-main {
+      position: relative;
+      z-index: 10;
+      flex: 1 1 auto;
+      padding-top: 1rem;
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    }
+
+    /* Fixed Bottom Nav with iPhone Home Indicator Safe Area */
+    .hud-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(11, 15, 25, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(99, 102, 241, 0.26);
+      padding-top: 0.45rem;
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      height: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    /* System Toast clearing iPhone Notch/Dynamic Island */
+    .system-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 65;
+      padding: 0.625rem 1rem;
+      background: rgba(11, 15, 25, 0.96);
+      border: 1px solid var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      box-shadow: var(--glow-md);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    /* Chamfered Cyber-Anime HUD Panel */
+    .hud-panel {
+      position: relative;
+      background: linear-gradient(145deg, rgba(18, 26, 48, 0.90), rgba(11, 15, 28, 0.93));
+      border: 1px solid var(--border-dim);
+      box-shadow:
+        0 8px 28px rgba(3, 6, 16, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        inset 0 0 24px rgba(var(--accent-rgb), 0.04);
+      clip-path: polygon(
+        12px 0, 100% 0, 100% calc(100% - 12px),
+        calc(100% - 12px) 100%, 0 100%, 0 12px
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .hud-panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 28px; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      box-shadow: var(--glow-sm);
+      pointer-events: none;
+    }
+
+    .hud-panel::after {
+      content: "";
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 28px; height: 2px;
+      background: linear-gradient(270deg, #9d4edd, transparent);
+      box-shadow: 0 0 10px rgba(157, 78, 221, 0.55);
+      pointer-events: none;
+    }
+
+    .quest-card:hover { border-color: rgba(var(--accent-rgb), 0.55); transform: translateY(-1px); }
+    .quest-card:active { transform: scale(0.985); }
+
+    .hud-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, box-shadow 0.2s ease, color 0.18s ease;
+    }
+    .hud-btn:active { transform: scale(0.94); }
+
+    .hud-btn-primary {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24), rgba(157, 78, 221, 0.22));
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      box-shadow: inset 0 0 14px rgba(var(--accent-rgb), 0.18), var(--glow-sm);
+    }
+    .hud-btn-primary:hover {
+      background: var(--accent);
+      color: #060913;
+      box-shadow: var(--glow-md);
+    }
+
+    .hud-btn-ghost {
+      background: rgba(19, 26, 46, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+    }
+    .hud-btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.25);
+    }
+
+    .hud-btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.6);
+      color: #fb7185;
+    }
+    .hud-btn-danger:hover { background: #e11d48; color: #fff; }
+
+    .hud-btn-violet {
+      background: rgba(157, 78, 221, 0.22);
+      border: 1px solid #9d4edd;
+      color: #e9d5ff;
+    }
+    .hud-btn-violet:hover { background: #9d4edd; color: #fff; }
+
+    .hud-btn-gold {
+      background: rgba(255, 183, 3, 0.15);
+      border: 1px solid #ffb703;
+      color: #ffb703;
+    }
+    .hud-btn-gold:hover { background: #ffb703; color: #050814; }
+
+    .accent-text { color: var(--accent); }
+    .accent-border { border-color: var(--accent); }
+    .accent-bg-soft { background-color: rgba(var(--accent-rgb), 0.15); }
+    .accent-glow { text-shadow: 0 0 14px rgba(var(--accent-rgb), 0.7); }
+    .text-emerald { color: #00ff88; }
+    .text-gold { color: #ffb703; }
+    .text-violet { color: #c77dff; }
+    .text-rose { color: #fb7185; }
+    .text-muted { color: rgba(199, 210, 254, 0.68); }
+    .text-dim { color: #64748b; }
+
+    /* Form Controls */
+    .hud-input, .hud-select, .hud-textarea {
+      width: 100%;
+      background: #090d18;
+      border: 1px solid rgba(99, 102, 241, 0.34);
+      padding: 0.6rem 0.75rem;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      border-radius: 0;
+      -webkit-appearance: none;
+    }
+    .hud-input:focus, .hud-select:focus, .hud-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35);
+    }
+    .field-label {
+      display: block;
+      font-size: 10px;
+      color: rgba(199, 210, 254, 0.75);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Animated Energy Progress Bar */
+    .energy-bar-track {
+      width: 100%;
+      height: 14px;
+      background: #080c16;
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      padding: 2px;
+      overflow: hidden;
+    }
+    .energy-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #9d4edd 0%, var(--accent) 60%, #00ff88 100%);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.75);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .energy-bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+      transform: translateX(-100%);
+      animation: surgeSweep 2.1s infinite;
+    }
+    @keyframes surgeSweep {
+      0% { transform: translateX(-100%); }
+      50%, 100% { transform: translateX(130%); }
+    }
+
+    /* Cards & Tiles */
+    .stat-tile {
+      background: rgba(13, 19, 36, 0.92);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      padding: 0.55rem 0.5rem;
+    }
+    .stat-tile-lg {
+      background: rgba(13, 19, 36, 0.92);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      padding: 0.75rem;
+    }
+    .points-pill {
+      padding: 0.38rem 0.65rem;
+      background: rgba(19, 26, 46, 0.95);
+      border: 1px solid rgba(255, 183, 3, 0.45);
+      box-shadow: 0 0 10px rgba(255, 183, 3, 0.18);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .streak-pill {
+      padding: 0.38rem 0.65rem;
+      background: rgba(255, 183, 3, 0.14);
+      border: 1px solid rgba(255, 183, 3, 0.55);
+      box-shadow: 0 0 12px rgba(255, 183, 3, 0.2);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffb703;
+    }
+
+    /* Filter Pills */
+    .filter-scroll {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex: 1 1 0%;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-pill {
+      padding: 0 0.75rem;
+      height: 2.35rem;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      background: rgba(13, 19, 36, 0.88);
+      color: #94a3b8;
+      transition: all 0.16s ease;
+    }
+    .cat-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.15);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 7, 16, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0.75rem;
+      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 28rem;
+      max-height: 88vh;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-scroll {
+      padding: 1rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+    }
+
+    /* Animations */
+    @keyframes questBurst {
+      0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.85); transform: scale(1); }
+      40% { box-shadow: 0 0 32px 6px rgba(var(--accent-rgb), 0.65); transform: scale(1.02); }
+      100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); transform: scale(1); }
+    }
+    .quest-burst { animation: questBurst 0.55s ease-out; }
+
+    .spark-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      border-radius: 9999px;
+      will-change: transform, opacity;
+      animation: sparkFly var(--dur, 620ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-active { animation: toastIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Celebration Overlay */
+    .celeb-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 8, 20, 0.90);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow: hidden;
+    }
+    .celeb-card {
+      position: relative;
+      width: 100%;
+      max-width: 24rem;
+      background: linear-gradient(180deg, #131c36, #0a0f1f);
+      border: 2px solid var(--celeb-color, #00f0ff);
+      box-shadow: 0 0 42px var(--celeb-glow, rgba(0, 240, 255, 0.45));
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+      padding: 1.5rem;
+      text-align: center;
+    }
+    @keyframes hologramIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(18px); filter: blur(6px); }
+      65% { opacity: 1; transform: scale(1.03) translateY(0); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .celeb-card-in { animation: hologramIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes glitchJitter {
+      0%, 100% { transform: translate(0, 0); text-shadow: 2px 0 #9d4edd, -2px 0 var(--celeb-color, #00f0ff); }
+      20% { transform: translate(-2px, 1px); text-shadow: -3px 0 #ff2a85, 3px 0 #00f0ff; }
+      40% { transform: translate(2px, -1px); text-shadow: 3px 0 #00ff88, -2px 0 #9d4edd; }
+      60% { transform: translate(-1px, 0); text-shadow: 2px 0 #00f0ff, -2px 0 #ffb703; }
+      80% { transform: translate(1px, 1px); }
+    }
+    .style-glitch .celeb-headline { animation: glitchJitter 0.9s infinite; }
+
+    @keyframes goldAura {
+      0%, 100% { box-shadow: 0 0 28px rgba(255, 183, 3, 0.45), inset 0 0 32px rgba(255, 183, 3, 0.22); }
+      50% { box-shadow: 0 0 60px rgba(255, 183, 3, 0.85), inset 0 0 48px rgba(255, 183, 3, 0.38); }
+    }
+    .style-gold .celeb-card { animation: goldAura 1.8s ease-in-out infinite; }
+
+    @keyframes shockRing {
+      0% { transform: scale(0.35); opacity: 0.95; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+    .shockwave-ring {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 9999px;
+      border: 3px solid var(--celeb-color, #00f0ff);
+      box-shadow: 0 0 26px var(--celeb-color, #00f0ff);
+      pointer-events: none;
+      animation: shockRing 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    /* Rank Badges */
+    .rank-badge { padding: 2px 6px; border: 1px solid; font-weight: 700; }
+    .rank-E { color: #cbd5e1; border-color: rgba(148,163,184,0.45); background: rgba(148,163,184,0.14); }
+    .rank-D { color: #38bdf8; border-color: rgba(56,189,248,0.5); background: rgba(56,189,248,0.15); }
+    .rank-C { color: #00ff88; border-color: rgba(0,255,136,0.5); background: rgba(0,255,136,0.14); }
+    .rank-B { color: #c084fc; border-color: rgba(157,78,221,0.6); background: rgba(157,78,221,0.18); }
+    .rank-A { color: #ffb703; border-color: rgba(255,183,3,0.6); background: rgba(255,183,3,0.16); }
+    .rank-S { color: #ff4d8d; border-color: rgba(255,77,141,0.75); background: rgba(255,77,141,0.2); box-shadow: 0 0 12px rgba(255,77,141,0.35); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      background: rgba(13, 19, 36, 0.9);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.35); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- System Status Toast -->
+  <div id="system-toast" class="system-toast hidden font-tech">
+    <span style="width:8px;height:8px;border-radius:9999px;background:#00ff88;box-shadow:0 0 10px #00ff88;"></span>
+    <span id="toast-text" class="accent-text">[QUEST COMPLETED]</span>
+  </div>
+
+  <!-- Top System HUD Header -->
+  <header class="hud-header">
+    <div class="shell hud-header-inner flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="shrink-0" style="width:10px;height:10px;transform:rotate(45deg);background:var(--accent);box-shadow:var(--glow-sm);"></span>
+          <h1 id="hud-title" class="font-tech uppercase font-bold accent-text accent-glow truncate" style="font-size:15px;letter-spacing:0.1em;">SYSTEM // DISCIPLINE</h1>
+        </div>
+        <p id="hud-subtitle" class="font-tech uppercase text-muted truncate" style="font-size:11px;margin-top:2px;">HUNTER // LV. 1 · E-RANK ROOKIE</p>
+      </div>
+
+      <div class="flex items-center gap-1-5 shrink-0">
+        <div class="points-pill font-tech" title="Available Points">
+          <span id="icon-header-zap"></span>
+          <span id="hud-points" style="color:#fff;">0</span>
+          <span id="hud-currency-mini" style="font-size:10px;color:rgba(253,230,138,0.85);">XP</span>
+        </div>
+
+        <button id="btn-header-mute" class="hud-btn hud-btn-ghost" style="width:40px;height:40px;" title="Toggle Sci-Fi Sound FX" aria-label="Toggle Sound Effects"></button>
+
+        <button id="btn-open-settings" class="hud-btn hud-btn-ghost" style="width:40px;height:40px;" title="System Editor & Settings" aria-label="System Editor and Settings"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Mobile-First HUD Shell -->
+  <main class="shell hud-main">
+
+    <!-- ==================== TAB: QUESTS ==================== -->
+    <section id="view-quests" class="stack-4">
+
+      <!-- Daily System Status Panel -->
+      <div class="hud-panel stack-3-5" style="padding:1rem;">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1-5">
+            <button id="btn-prev-day" class="hud-btn hud-btn-ghost" style="width:38px;height:38px;" aria-label="Previous Day"></button>
+            <div style="padding:0 4px;">
+              <div class="flex items-center gap-2">
+                <span id="date-label" class="font-tech font-bold uppercase" style="font-size:14px;color:#fff;">TODAY</span>
+                <button id="btn-jump-today" class="hidden font-tech uppercase accent-text" style="font-size:10px;padding:2px 8px;border:1px solid var(--accent);">SYNC NOW</button>
+              </div>
+              <p id="date-sub" class="font-tech uppercase text-muted" style="font-size:11px;">WED · DEC 2, 2026</p>
+            </div>
+            <button id="btn-next-day" class="hud-btn hud-btn-ghost" style="width:38px;height:38px;" aria-label="Next Day"></button>
+          </div>
+
+          <div class="streak-pill font-tech">
+            <span id="icon-streak-flame"></span>
+            <span id="streak-count">0</span>
+            <span style="font-size:10px;opacity:0.85;">D</span>
+          </div>
+        </div>
+
+        <!-- Daily Completion Progress Bar -->
+        <div class="stack-1-5">
+          <div class="flex items-center justify-between font-tech uppercase" style="font-size:11px;">
+            <span id="quests-section-label" class="font-bold" style="color:#e0e7ff;">DAILY QUESTS</span>
+            <span class="text-emerald font-bold"><span id="daily-done-count">0</span> / <span id="daily-total-count">0</span> · <span id="daily-pct">0%</span></span>
+          </div>
+          <div class="energy-bar-track">
+            <div id="daily-progress-bar" class="energy-bar-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- Quick Stats Strip -->
+        <div class="grid grid-3 gap-2">
+          <div class="stat-tile text-center">
+            <p class="font-tech uppercase text-muted" style="font-size:9px;">DAY EARNED</p>
+            <p class="font-tech font-bold text-emerald" style="font-size:12px;margin-top:3px;">+<span id="day-earned-xp">0</span> <span class="currency-unit">XP</span></p>
+          </div>
+          <div class="stat-tile text-center">
+            <p class="font-tech uppercase text-muted" style="font-size:9px;">CURRENT RANK</p>
+            <p id="hud-rank-badge" class="font-tech font-bold text-gold truncate" style="font-size:11px;margin-top:3px;">E-Rank Rookie</p>
+          </div>
+          <div class="stat-tile text-center">
+            <p class="font-tech uppercase text-muted" style="font-size:9px;">NEXT LEVEL</p>
+            <p id="hud-next-lv" class="font-tech font-bold accent-text" style="font-size:12px;margin-top:3px;">0/250</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filters + Add Quest Button -->
+      <div class="flex items-center justify-between gap-2">
+        <div id="category-filter-bar" class="filter-scroll"></div>
+        <button id="btn-new-quest" class="hud-btn hud-btn-primary font-tech font-bold uppercase shrink-0 gap-1-5" style="height:40px;padding:0 14px;font-size:12px;">
+          <span id="icon-add-quest"></span>
+          <span>ADD</span>
+        </button>
+      </div>
+
+      <!-- Quest Checklist -->
+      <div id="quest-list" class="stack-2-5"></div>
+    </section>
+
+    <!-- ==================== TAB: STATUS / LOG ==================== -->
+    <section id="view-status" class="hidden stack-4">
+      <div class="hud-panel stack-3-5" style="padding:1rem;">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="font-tech uppercase text-muted" style="font-size:10px;letter-spacing:0.12em;">AWAKENED PROFILE</p>
+            <h2 id="status-player-name" class="font-tech font-bold uppercase" style="font-size:16px;color:#fff;margin-top:2px;">HUNTER</h2>
+          </div>
+          <span id="status-rank-pill" class="font-tech font-bold uppercase text-gold" style="font-size:11px;padding:4px 10px;border:1px solid rgba(255,183,3,0.6);background:rgba(255,183,3,0.14);">E-RANK ROOKIE</span>
+        </div>
+
+        <div class="stack-1-5">
+          <div class="flex justify-between font-tech uppercase" style="font-size:11px;">
+            <span id="status-level-label" class="font-bold" style="color:#e0e7ff;">LEVEL 1</span>
+            <span id="status-xp-label" class="accent-text font-bold">0 / 250 XP</span>
+          </div>
+          <div class="energy-bar-track" style="height:12px;">
+            <div id="status-xp-bar" class="energy-bar-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap-2-5">
+          <div class="stat-tile-lg">
+            <p class="font-tech uppercase text-muted" style="font-size:10px;">ACTIVE STREAK</p>
+            <p class="font-tech font-bold text-gold" style="font-size:20px;margin-top:3px;"><span id="stat-current-streak">0</span> <span style="font-size:11px;color:#94a3b8;">DAYS</span></p>
+          </div>
+          <div class="stat-tile-lg">
+            <p class="font-tech uppercase text-muted" style="font-size:10px;">PEAK STREAK</p>
+            <p class="font-tech font-bold accent-text" style="font-size:20px;margin-top:3px;"><span id="stat-best-streak">0</span> <span style="font-size:11px;color:#94a3b8;">DAYS</span></p>
+          </div>
+          <div class="stat-tile-lg">
+            <p class="font-tech uppercase text-muted" style="font-size:10px;">QUESTS CLEARED</p>
+            <p id="stat-total-cleared" class="font-tech font-bold text-emerald" style="font-size:20px;margin-top:3px;">0</p>
+          </div>
+          <div class="stat-tile-lg">
+            <p class="font-tech uppercase text-muted" style="font-size:10px;">LIFETIME <span class="currency-unit">XP</span></p>
+            <p class="font-tech font-bold text-violet" style="font-size:20px;margin-top:3px;"><span id="stat-lifetime-xp">0</span></p>
+          </div>
+        </div>
+
+        <button id="btn-open-levels-shortcut" class="hud-btn hud-btn-ghost w-full font-tech font-bold uppercase gap-2" style="height:42px;font-size:11px;">
+          <span id="icon-levels-shortcut"></span>
+          <span>EDIT LEVELS &amp; CELEBRATION ALERTS</span>
+        </button>
+      </div>
+
+      <!-- 7-Day Cyber Bar Graph -->
+      <div class="hud-panel stack-3" style="padding:1rem;">
+        <div class="flex items-center justify-between">
+          <h3 class="font-tech font-bold uppercase" style="font-size:12px;color:#e0e7ff;">7-DAY OUTPUT</h3>
+          <span class="font-tech uppercase text-muted" style="font-size:10px;">COMPLETION %</span>
+        </div>
+        <div id="weekly-bars" class="grid grid-7 gap-2 items-end" style="height:144px;padding-top:16px;"></div>
+      </div>
+
+      <!-- 28-Day Discipline Matrix -->
+      <div class="hud-panel stack-3" style="padding:1rem;">
+        <div class="flex items-center justify-between">
+          <h3 class="font-tech font-bold uppercase" style="font-size:12px;color:#e0e7ff;">28-DAY MATRIX</h3>
+          <span class="font-tech uppercase text-muted" style="font-size:10px;">TAP DAY TO INSPECT</span>
+        </div>
+        <div id="matrix-grid" class="grid grid-7 gap-1-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: REWARDS SHOP ==================== -->
+    <section id="view-rewards" class="hidden stack-4">
+      <div class="hud-panel flex items-center justify-between gap-3" style="padding:1rem;">
+        <div>
+          <p class="font-tech uppercase text-muted" style="font-size:10px;letter-spacing:0.12em;">AVAILABLE BALANCE</p>
+          <p class="font-tech font-bold text-gold" style="font-size:30px;margin-top:2px;text-shadow:0 0 14px rgba(255,183,3,0.45);">
+            <span id="rewards-balance">0</span>
+            <span class="currency-unit" style="font-size:12px;color:rgba(253,230,138,0.85);">XP</span>
+          </p>
+        </div>
+        <button id="btn-new-reward" class="hud-btn hud-btn-primary font-tech font-bold uppercase shrink-0 gap-1-5" style="height:40px;padding:0 14px;font-size:12px;">
+          <span id="icon-add-reward"></span>
+          <span>NEW REWARD</span>
+        </button>
+      </div>
+
+      <div id="rewards-list" class="stack-2-5"></div>
+
+      <div class="hud-panel stack-2-5" style="padding:1rem;">
+        <h3 class="font-tech font-bold uppercase" style="font-size:12px;color:#e0e7ff;">REDEMPTION LOG</h3>
+        <div id="redemption-log" class="stack-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Cyber HUD Navigation -->
+  <nav id="bottom-nav" class="hud-bottom-nav">
+    <div id="bottom-nav-grid" class="shell grid grid-3 gap-2">
+      <button data-tab="quests" class="nav-btn font-tech">
+        <span id="icon-nav-quests"></span>
+        <span>QUESTS</span>
+      </button>
+      <button data-tab="status" class="nav-btn font-tech">
+        <span id="icon-nav-status"></span>
+        <span>STATUS</span>
+      </button>
+      <button id="nav-btn-rewards" data-tab="rewards" class="nav-btn font-tech">
+        <span id="icon-nav-rewards"></span>
+        <span id="nav-rewards-label">REWARDS</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== FULL-SCREEN ANIME CELEBRATION OVERLAY ==================== -->
+  <div id="celebration-overlay" class="celeb-overlay hidden">
+    <div id="celeb-shockwave-wrap" class="hidden" style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
+      <div class="shockwave-ring"></div>
+      <div class="shockwave-ring" style="animation-delay:0.45s;"></div>
+    </div>
+
+    <div id="celeb-card" class="celeb-card celeb-card-in stack-4">
+      <div class="inline-flex items-center gap-1-5 font-tech font-bold uppercase" style="font-size:10px;letter-spacing:0.12em;padding:4px 12px;border:1px solid var(--celeb-color,#00f0ff);color:var(--celeb-color,#00f0ff);background:rgba(255,255,255,0.05);">
+        <span id="icon-celeb-spark"></span>
+        <span id="celeb-tag">SYSTEM NOTIFICATION</span>
+      </div>
+
+      <h2 id="celeb-headline" class="celeb-headline font-tech font-extrabold uppercase" style="font-size:20px;color:#fff;line-height:1.3;text-shadow:0 0 18px var(--celeb-color,#00f0ff);">
+        [LEVEL UP! YOU HAVE AWAKENED]
+      </h2>
+
+      <div style="padding:0.75rem 1rem;background:rgba(7,11,23,0.92);border:1px solid rgba(255,255,255,0.1);">
+        <p class="font-tech uppercase text-muted" style="font-size:10px;letter-spacing:0.12em;">NEW DESIGNATION</p>
+        <p id="celeb-rank-title" class="font-tech font-extrabold uppercase" style="font-size:20px;margin-top:4px;color:var(--celeb-color,#00f0ff);">D-RANK GRINDER</p>
+      </div>
+
+      <p id="celeb-message" style="font-size:14px;color:rgba(224,231,255,0.88);line-height:1.5;">
+        Your consistency has shattered previous limits. Keep pushing forward.
+      </p>
+
+      <button id="btn-dismiss-celeb" class="hud-btn w-full font-tech font-bold uppercase" style="height:44px;font-size:12px;letter-spacing:0.12em;background:var(--celeb-color,#00f0ff);color:#050814;box-shadow:0 0 20px var(--celeb-glow,rgba(0,240,255,0.5));">
+        [ ACKNOWLEDGE ]
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT QUEST ==================== -->
+  <div id="modal-quest" class="modal-backdrop hidden">
+    <div class="hud-panel modal-box" style="padding:1.25rem;">
+      <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+        <h3 id="modal-quest-title" class="font-tech font-bold uppercase accent-text" style="font-size:14px;">NEW QUEST</h3>
+        <button data-close="modal-quest" class="hud-btn hud-btn-ghost modal-close-x" style="width:36px;height:36px;" aria-label="Close"></button>
+      </div>
+
+      <form id="quest-form" class="stack-3-5">
+        <input type="hidden" id="q-id" />
+        <div>
+          <label for="q-title" class="field-label font-tech">QUEST NAME</label>
+          <input id="q-title" type="text" required placeholder="e.g., 45-Min Deep Work Sprint" class="hud-input" />
+        </div>
+
+        <div class="grid grid-2 gap-3">
+          <div>
+            <label for="q-type" class="field-label font-tech">FREQUENCY</label>
+            <select id="q-type" class="hud-select font-tech uppercase" style="font-size:12px;">
+              <option value="daily">DAILY RECURRING</option>
+              <option value="once">ONE-TIME TASK</option>
+            </select>
+          </div>
+          <div>
+            <label for="q-category" class="field-label font-tech">TAG / CATEGORY</label>
+            <select id="q-category" class="hud-select font-tech uppercase" style="font-size:12px;"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap-3">
+          <div>
+            <label for="q-rank" class="field-label font-tech">RANK (OPTIONAL)</label>
+            <select id="q-rank" class="hud-select font-tech uppercase" style="font-size:12px;">
+              <option value="NONE">NO RANK</option>
+              <option value="E">E-RANK</option>
+              <option value="D">D-RANK</option>
+              <option value="C" selected>C-RANK</option>
+              <option value="B">B-RANK</option>
+              <option value="A">A-RANK</option>
+              <option value="S">S-RANK</option>
+            </select>
+          </div>
+          <div>
+            <label for="q-xp" class="field-label font-tech">CUSTOM <span class="currency-unit">XP</span></label>
+            <input id="q-xp" type="number" min="1" max="100000" value="65" required class="hud-input font-tech" />
+          </div>
+        </div>
+
+        <div class="flex gap-2" style="padding-top:4px;">
+          <button type="submit" class="hud-btn hud-btn-primary flex-1 font-tech font-bold uppercase" style="height:44px;font-size:12px;">SAVE QUEST</button>
+          <button id="btn-delete-quest-modal" type="button" class="hidden hud-btn hud-btn-danger font-tech font-bold uppercase" style="height:44px;padding:0 16px;font-size:12px;">DELETE</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT REWARD ==================== -->
+  <div id="modal-reward" class="modal-backdrop hidden">
+    <div class="hud-panel modal-box" style="padding:1.25rem;">
+      <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+        <h3 id="modal-reward-title" class="font-tech font-bold uppercase accent-text" style="font-size:14px;">NEW REWARD</h3>
+        <button data-close="modal-reward" class="hud-btn hud-btn-ghost modal-close-x" style="width:36px;height:36px;" aria-label="Close"></button>
+      </div>
+
+      <form id="reward-form" class="stack-3-5">
+        <input type="hidden" id="r-id" />
+        <div>
+          <label for="r-title" class="field-label font-tech">REWARD NAME</label>
+          <input id="r-title" type="text" required placeholder="e.g., 1 Hour Anime / Gaming" class="hud-input" />
+        </div>
+        <div>
+          <label for="r-desc" class="field-label font-tech">DESCRIPTION (OPTIONAL)</label>
+          <input id="r-desc" type="text" placeholder="e.g., Guilt-free evening recharge" class="hud-input" />
+        </div>
+        <div>
+          <label for="r-cost" class="field-label font-tech">COST (<span class="currency-unit">XP</span>)</label>
+          <input id="r-cost" type="number" min="1" max="1000000" value="100" required class="hud-input font-tech" />
+        </div>
+        <div class="flex gap-2" style="padding-top:4px;">
+          <button type="submit" class="hud-btn hud-btn-primary flex-1 font-tech font-bold uppercase" style="height:44px;font-size:12px;">SAVE REWARD</button>
+          <button id="btn-delete-reward-modal" type="button" class="hidden hud-btn hud-btn-danger font-tech font-bold uppercase" style="height:44px;padding:0 16px;font-size:12px;">DELETE</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT LEVEL / MILESTONE TRIGGER ==================== -->
+  <div id="modal-level" class="modal-backdrop hidden">
+    <div class="hud-panel modal-box">
+      <div class="flex items-center justify-between shrink-0" style="padding:1rem;border-bottom:1px solid rgba(99,102,241,0.25);">
+        <h3 id="modal-level-heading" class="font-tech font-bold uppercase accent-text" style="font-size:14px;">EDIT LEVEL &amp; ALERT</h3>
+        <button data-close="modal-level" class="hud-btn hud-btn-ghost modal-close-x" style="width:36px;height:36px;" aria-label="Close"></button>
+      </div>
+
+      <form id="level-form" class="modal-scroll stack-3">
+        <input type="hidden" id="lv-kind" value="level" />
+        <input type="hidden" id="lv-id" />
+
+        <div class="grid grid-2 gap-3">
+          <div>
+            <label for="lv-title" class="field-label font-tech">RANK / BADGE TITLE</label>
+            <input id="lv-title" type="text" required placeholder="e.g., D-Rank Grinder" class="hud-input font-tech" style="font-size:12px;" />
+          </div>
+          <div>
+            <label for="lv-xp" class="field-label font-tech">XP THRESHOLD</label>
+            <input id="lv-xp" type="number" min="0" max="1000000" required class="hud-input font-tech" style="font-size:12px;" />
+          </div>
+        </div>
+
+        <div>
+          <label for="lv-headline" class="field-label font-tech">CELEBRATION BANNER HEADLINE</label>
+          <input id="lv-headline" type="text" required placeholder="[LEVEL UP! YOU HAVE AWAKENED]" class="hud-input font-tech" style="font-size:12px;" />
+        </div>
+
+        <div>
+          <label for="lv-message" class="field-label font-tech">MOTIVATIONAL MESSAGE</label>
+          <textarea id="lv-message" rows="2" placeholder="Your discipline has reached a new tier." class="hud-textarea" style="font-size:13px;"></textarea>
+        </div>
+
+        <div class="grid grid-2 gap-3">
+          <div>
+            <label for="lv-style" class="field-label font-tech">ANIMATION STYLE</label>
+            <select id="lv-style" class="hud-select font-tech uppercase" style="font-size:11px;">
+              <option value="glitch">CYBER GLITCH BURST</option>
+              <option value="gold">GOLDEN AURA SURGE</option>
+              <option value="shockwave">NEON SHOCKWAVE</option>
+            </select>
+          </div>
+          <div>
+            <label for="lv-color" class="field-label font-tech">GLOW COLOR</label>
+            <div class="flex items-center gap-2">
+              <input id="lv-color" type="color" value="#00f0ff" style="width:40px;height:36px;background:transparent;border:1px solid rgba(99,102,241,0.35);cursor:pointer;" />
+              <span id="lv-color-hex" class="font-tech" style="font-size:11px;color:#cbd5e1;">#00F0FF</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-preview-level-modal" type="button" class="hud-btn hud-btn-violet w-full font-tech font-bold uppercase gap-2" style="height:40px;font-size:11px;">
+          <span id="icon-preview-play"></span>
+          <span>PREVIEW ANIMATION &amp; SOUND</span>
+        </button>
+
+        <div class="flex gap-2" style="padding-top:4px;">
+          <button type="submit" class="hud-btn hud-btn-primary flex-1 font-tech font-bold uppercase" style="height:44px;font-size:12px;">SAVE</button>
+          <button id="btn-delete-level-modal" type="button" class="hidden hud-btn hud-btn-danger font-tech font-bold uppercase" style="height:44px;padding:0 16px;font-size:12px;">DELETE</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SYSTEM EDITOR / CUSTOMIZE ==================== -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="hud-panel modal-box">
+      <div class="flex items-center justify-between shrink-0" style="padding:1rem;border-bottom:1px solid rgba(99,102,241,0.25);">
+        <h3 class="font-tech font-bold uppercase accent-text" style="font-size:14px;">SYSTEM EDITOR</h3>
+        <button data-close="modal-settings" class="hud-btn hud-btn-ghost modal-close-x" style="width:36px;height:36px;" aria-label="Close"></button>
+      </div>
+
+      <div class="grid grid-4 gap-1 shrink-0" style="padding:0.75rem 1rem 0;">
+        <button data-stab="general" class="stab-btn font-tech font-bold uppercase" style="padding:8px 0;font-size:10px;border:1px solid;">HUD</button>
+        <button data-stab="levels" class="stab-btn font-tech font-bold uppercase" style="padding:8px 0;font-size:10px;border:1px solid;">LEVELS</button>
+        <button data-stab="taxonomy" class="stab-btn font-tech font-bold uppercase" style="padding:8px 0;font-size:10px;border:1px solid;">TAGS</button>
+        <button data-stab="data" class="stab-btn font-tech font-bold uppercase" style="padding:8px 0;font-size:10px;border:1px solid;">DATA</button>
+      </div>
+
+      <div class="modal-scroll">
+
+        <!-- Sub-tab: HUD & XP -->
+        <div id="stab-general" class="stack-4">
+          <div class="stack-2">
+            <p class="font-tech uppercase text-muted" style="font-size:10px;">PRIMARY NEON ACCENT</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button data-color="#00f0ff" class="swatch-btn" style="width:36px;height:36px;border:2px solid rgba(255,255,255,0.25);background:#00f0ff;" title="Luminous Cyan" aria-label="Luminous Cyan"></button>
+              <button data-color="#9d4edd" class="swatch-btn" style="width:36px;height:36px;border:2px solid rgba(255,255,255,0.25);background:#9d4edd;" title="Electric Violet" aria-label="Electric Violet"></button>
+              <button data-color="#00ff88" class="swatch-btn" style="width:36px;height:36px;border:2px solid rgba(255,255,255,0.25);background:#00ff88;" title="Neon Emerald" aria-label="Neon Emerald"></button>
+              <button data-color="#ffb703" class="swatch-btn" style="width:36px;height:36px;border:2px solid rgba(255,255,255,0.25);background:#ffb703;" title="Warm Gold" aria-label="Warm Gold"></button>
+              <button data-color="#ff4d8d" class="swatch-btn" style="width:36px;height:36px;border:2px solid rgba(255,255,255,0.25);background:#ff4d8d;" title="Crimson Pulse" aria-label="Crimson Pulse"></button>
+              <label id="icon-pipette-wrap" class="flex items-center justify-center" style="width:36px;height:36px;border:1px solid rgba(129,140,248,0.45);background:#090d18;cursor:pointer;" title="Custom Accent">
+                <span id="icon-pipette"></span>
+                <input id="cfg-color-picker" type="color" class="sr-only" />
+              </label>
+            </div>
+          </div>
+
+          <div class="stack-2-5">
+            <div>
+              <label for="cfg-title" class="field-label font-tech">APP HEADER TITLE</label>
+              <input id="cfg-title" type="text" class="hud-input font-tech uppercase" style="font-size:12px;" />
+            </div>
+            <div class="grid grid-2 gap-2-5">
+              <div>
+                <label for="cfg-player" class="field-label font-tech">PLAYER TITLE</label>
+                <input id="cfg-player" type="text" class="hud-input font-tech uppercase" style="font-size:12px;" />
+              </div>
+              <div>
+                <label for="cfg-currency" class="field-label font-tech">XP UNIT</label>
+                <input id="cfg-currency" type="text" maxlength="8" class="hud-input font-tech uppercase" style="font-size:12px;" />
+              </div>
+            </div>
+            <div class="grid grid-2 gap-2-5">
+              <div>
+                <label for="cfg-quests-label" class="field-label font-tech">QUESTS LABEL</label>
+                <input id="cfg-quests-label" type="text" class="hud-input font-tech uppercase" style="font-size:12px;" />
+              </div>
+              <div>
+                <label for="cfg-rewards-label" class="field-label font-tech">REWARDS TAB</label>
+                <input id="cfg-rewards-label" type="text" class="hud-input font-tech uppercase" style="font-size:12px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-2" style="padding:0.75rem;background:rgba(9,13,24,0.92);border:1px solid rgba(99,102,241,0.25);">
+            <p class="font-tech font-bold uppercase text-gold" style="font-size:10px;">MANUAL XP RECALIBRATION</p>
+            <div class="grid grid-2 gap-2-5">
+              <div>
+                <label for="cfg-lifetime-xp" class="field-label font-tech" style="font-size:9px;">LIFETIME XP (LEVEL)</label>
+                <input id="cfg-lifetime-xp" type="number" min="0" class="hud-input font-tech" style="font-size:12px;padding:6px 10px;" />
+              </div>
+              <div>
+                <label for="cfg-points-balance" class="field-label font-tech" style="font-size:9px;">SHOP BALANCE</label>
+                <input id="cfg-points-balance" type="number" min="0" class="hud-input font-tech" style="font-size:12px;padding:6px 10px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-2">
+            <label class="toggle-row">
+              <div>
+                <p class="font-tech font-bold uppercase" style="font-size:12px;color:#fff;">SHOW REWARDS SHOP</p>
+                <p style="font-size:11px;color:#94a3b8;margin-top:2px;">Disable for Pure Discipline Mode</p>
+              </div>
+              <input id="cfg-show-rewards" type="checkbox" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <p class="font-tech font-bold uppercase" style="font-size:12px;color:#fff;">SCI-FI SOUND FX</p>
+                <p style="font-size:11px;color:#94a3b8;margin-top:2px;">Web Audio ticks, chimes &amp; pulses</p>
+              </div>
+              <input id="cfg-sound" type="checkbox" />
+            </label>
+          </div>
+
+          <button id="btn-save-general" class="hud-btn hud-btn-primary w-full font-tech font-bold uppercase" style="height:44px;font-size:12px;">SAVE HUD &amp; XP</button>
+        </div>
+
+        <!-- Sub-tab: Editable Levels & Milestone Celebrations -->
+        <div id="stab-levels" class="hidden stack-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="font-tech font-bold uppercase" style="font-size:11px;color:#fff;">CUSTOM LEVELS &amp; ALERTS</p>
+              <p style="font-size:11px;color:#94a3b8;margin-top:2px;">Edit XP thresholds, rank titles &amp; popups</p>
+            </div>
+            <button id="btn-add-level" class="hud-btn hud-btn-primary font-tech font-bold uppercase" style="height:34px;padding:0 10px;font-size:10px;">+ LEVEL</button>
+          </div>
+          <div id="cfg-levels-list" class="stack-2"></div>
+
+          <div class="stack-2" style="padding-top:12px;border-top:1px solid rgba(99,102,241,0.25);">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="font-tech font-bold uppercase text-gold" style="font-size:11px;">MILESTONE POPUP TRIGGERS</p>
+                <p style="font-size:11px;color:#94a3b8;margin-top:2px;">Bonus alerts at custom XP milestones</p>
+              </div>
+              <button id="btn-add-milestone" class="hud-btn hud-btn-gold font-tech font-bold uppercase" style="height:34px;padding:0 10px;font-size:10px;">+ MILESTONE</button>
+            </div>
+            <div id="cfg-milestones-list" class="stack-2"></div>
+          </div>
+        </div>
+
+        <!-- Sub-tab: Editable Categories / Tags -->
+        <div id="stab-taxonomy" class="hidden stack-3">
+          <p class="font-tech uppercase text-muted" style="font-size:10px;">QUEST CATEGORIES / TAGS</p>
+          <div class="flex gap-2">
+            <input id="new-cat-input" type="text" placeholder="Add tag (e.g., TRAINING)" class="hud-input font-tech uppercase flex-1" style="font-size:12px;" />
+            <button id="btn-add-cat" type="button" class="hud-btn hud-btn-primary font-tech font-bold uppercase" style="padding:0 14px;font-size:12px;">ADD</button>
+          </div>
+          <div id="cfg-categories-list" class="stack-1-5"></div>
+        </div>
+
+        <!-- Sub-tab: Data & Backup -->
+        <div id="stab-data" class="hidden stack-4">
+          <div class="font-tech stack-1-5" style="padding:0.85rem;background:rgba(9,13,24,0.92);border:1px solid rgba(99,102,241,0.25);font-size:12px;">
+            <div class="flex justify-between">
+              <span style="color:#94a3b8;">STORAGE ENGINE</span>
+              <span id="data-engine-label" class="text-emerald font-bold">INDEXEDDB</span>
+            </div>
+            <div class="flex justify-between">
+              <span style="color:#94a3b8;">LAST SYNCED</span>
+              <span id="data-last-sync" style="color:#e2e8f0;">--</span>
+            </div>
+            <div class="flex justify-between">
+              <span style="color:#94a3b8;">TRACKED DAYS</span>
+              <span id="data-days-count" style="color:#e2e8f0;">0</span>
+            </div>
+          </div>
+
+          <div class="grid grid-2 gap-2-5">
+            <button id="btn-export-json" class="hud-btn hud-btn-primary font-tech font-bold uppercase gap-1-5" style="height:44px;font-size:11px;">
+              <span id="icon-export"></span>
+              <span>EXPORT JSON</span>
+            </button>
+            <label class="hud-btn hud-btn-ghost font-tech font-bold uppercase gap-1-5" style="height:44px;font-size:11px;cursor:pointer;">
+              <span id="icon-import"></span>
+              <span>IMPORT JSON</span>
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+
+          <div style="padding-top:12px;border-top:1px solid rgba(99,102,241,0.25);">
+            <div id="reset-stage-1" class="flex items-center justify-between">
+              <span class="font-tech uppercase" style="font-size:11px;color:#94a3b8;">SYSTEM FACTORY RESET</span>
+              <button id="btn-reset-ask" class="font-tech font-bold uppercase text-rose" style="font-size:12px;">PURGE DATA</button>
+            </div>
+            <div id="reset-stage-2" class="hidden stack-2-5" style="padding:0.75rem;background:rgba(136,19,55,0.32);border:1px solid rgba(244,63,94,0.5);">
+              <p class="font-tech uppercase" style="font-size:11px;color:#fda4af;">CONFIRM FULL SYSTEM WIPE? ALL QUESTS, LEVELS &amp; XP WILL BE ERASED.</p>
+              <div class="flex gap-2">
+                <button id="btn-reset-confirm" class="flex-1 font-tech font-bold uppercase" style="height:38px;background:#e11d48;color:#fff;font-size:11px;">CONFIRM WIPE</button>
+                <button id="btn-reset-cancel" class="flex-1 font-tech font-bold uppercase" style="height:38px;background:#1e293b;color:#e2e8f0;font-size:11px;">ABORT</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Locked IndexedDB & localStorage identifiers (backwards-compatible)
+      const DB_NAME = 'DisciplineSystemHUD_DB';
+      const DB_STORE = 'appState';
+      const DB_KEY = 'main';
+      const LS_KEY = 'system_discipline_hud_v1';
+
+      const RANK_DEFAULT_XP = { NONE: 25, E: 20, D: 40, C: 65, B: 100, A: 150, S: 250 };
+
+      // ---------- Dynamic 180x180 PNG Apple Touch Icon Generator (Canvas) ----------
+      function generateAppleTouchIconPNG() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          // Deep midnight-slate gradient background
+          const bgGrad = ctx.createLinearGradient(0, 0, 180, 180);
+          bgGrad.addColorStop(0, '#0b0f19');
+          bgGrad.addColorStop(1, '#162040');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, 180, 180);
+
+          // Subtle cyber radial glow
+          const glow = ctx.createRadialGradient(90, 90, 10, 90, 90, 82);
+          glow.addColorStop(0, 'rgba(0, 240, 255, 0.28)');
+          glow.addColorStop(0.55, 'rgba(157, 78, 221, 0.14)');
+          glow.addColorStop(1, 'rgba(11, 15, 25, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, 180, 180);
+
+          // Corner HUD brackets
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(24, 44); ctx.lineTo(24, 24); ctx.lineTo(44, 24);
+          ctx.moveTo(136, 24); ctx.lineTo(156, 24); ctx.lineTo(156, 44);
+          ctx.moveTo(156, 136); ctx.lineTo(156, 156); ctx.lineTo(136, 156);
+          ctx.moveTo(44, 156); ctx.lineTo(24, 156); ctx.lineTo(24, 136);
+          ctx.stroke();
+
+          // Outer neon diamond crest
+          const neonGrad = ctx.createLinearGradient(34, 26, 146, 154);
+          neonGrad.addColorStop(0, '#00f0ff');
+          neonGrad.addColorStop(0.55, '#9d4edd');
+          neonGrad.addColorStop(1, '#00ff88');
+          ctx.save();
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+          ctx.strokeStyle = neonGrad;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(90, 24);
+          ctx.lineTo(148, 90);
+          ctx.lineTo(90, 156);
+          ctx.lineTo(32, 90);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Glowing lightning core
+          ctx.save();
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#00f0ff';
+          ctx.beginPath();
+          ctx.moveTo(98, 44);
+          ctx.lineTo(63, 97);
+          ctx.lineTo(89, 97);
+          ctx.lineTo(81, 137);
+          ctx.lineTo(118, 83);
+          ctx.lineTo(92, 83);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          const pngUrl = canvas.toDataURL('image/png');
+          const appleLink = document.getElementById('apple-touch-icon-link');
+          if (appleLink && pngUrl.startsWith('data:image/png')) {
+            appleLink.href = pngUrl;
+          }
+          const favLink = document.getElementById('favicon-link');
+          if (favLink && pngUrl.startsWith('data:image/png')) {
+            favLink.type = 'image/png';
+            favLink.href = pngUrl;
+          }
+        } catch (e) {}
+      }
+
+      // ---------- Zero-Dependency Inline SVG Icon Library ----------
+      const ICONS = {
+        'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        'volume-2': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+        'volume-x': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+        'sliders': '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+        'chevron-left': '<polyline points="15 18 9 12 15 6"/>',
+        'chevron-right': '<polyline points="9 18 15 12 9 6"/>',
+        'chevron-up': '<polyline points="18 15 12 9 6 15"/>',
+        'chevron-down': '<polyline points="6 9 12 15 18 9"/>',
+        'flame': '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+        'plus': '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+        'check': '<polyline points="20 6 9 17 4 12"/>',
+        'pencil': '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+        'sparkles': '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>',
+        'crosshair': '<circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>',
+        'activity': '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+        'gift': '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+        'x': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+        'play': '<polygon points="5 3 19 12 5 21 5 3"/>',
+        'pipette': '<path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z"/>',
+        'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+        'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'
+      };
+
+      function svgIcon(name, size = 16, color = 'currentColor') {
+        const body = ICONS[name] || '';
+        return `<svg class="icon-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+      }
+
+      function mountStaticIcons() {
+        document.getElementById('icon-header-zap').innerHTML = svgIcon('zap', 14, '#ffb703');
+        document.getElementById('btn-open-settings').innerHTML = svgIcon('sliders', 16);
+        document.getElementById('btn-prev-day').innerHTML = svgIcon('chevron-left', 16);
+        document.getElementById('btn-next-day').innerHTML = svgIcon('chevron-right', 16);
+        document.getElementById('icon-streak-flame').innerHTML = svgIcon('flame', 14, '#ffb703');
+        document.getElementById('icon-add-quest').innerHTML = svgIcon('plus', 15);
+        document.getElementById('icon-add-reward').innerHTML = svgIcon('plus', 15);
+        document.getElementById('icon-levels-shortcut').innerHTML = svgIcon('sparkles', 14, '#ffb703');
+        document.getElementById('icon-nav-quests').innerHTML = svgIcon('crosshair', 17);
+        document.getElementById('icon-nav-status').innerHTML = svgIcon('activity', 17);
+        document.getElementById('icon-nav-rewards').innerHTML = svgIcon('gift', 17);
+        document.getElementById('icon-celeb-spark').innerHTML = svgIcon('sparkles', 14);
+        document.getElementById('icon-preview-play').innerHTML = svgIcon('play', 14);
+        document.getElementById('icon-pipette').innerHTML = svgIcon('pipette', 16, '#c7d2fe');
+        document.getElementById('icon-export').innerHTML = svgIcon('download', 15);
+        document.getElementById('icon-import').innerHTML = svgIcon('upload', 15);
+        document.querySelectorAll('.modal-close-x').forEach(el => {
+          el.innerHTML = svgIcon('x', 16);
+        });
+      }
+
+      // ---------- Date & Utility Helpers ----------
+      function toDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function shiftDateKey(key, delta) {
+        const d = parseDateKey(key);
+        d.setDate(d.getDate() + delta);
+        return toDateKey(d);
+      }
+
+      function uid(prefix = 'id') {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function hexToRgbTuple(hex) {
+        const clean = (hex || '#00f0ff').replace('#', '');
+        if (clean.length !== 6) return '0, 240, 255';
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        if ([r, g, b].some(Number.isNaN)) return '0, 240, 255';
+        return `${r}, ${g}, ${b}`;
+      }
+
+      // ---------- Web Audio API Sci-Fi Synthesizer ----------
+      let audioCtx = null;
+
+      function unlockAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      ['pointerdown', 'touchstart', 'click'].forEach(ev => {
+        window.addEventListener(ev, () => { unlockAudio(); }, { once: true, passive: true });
+      });
+
+      function playSciFiSound(type, force = false) {
+        if (!force && !state.settings.sound) return;
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        try {
+          if (type === 'tick') {
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc1.type = 'sine';
+            osc2.type = 'triangle';
+            osc1.frequency.setValueAtTime(760, now);
+            osc1.frequency.exponentialRampToValueAtTime(1280, now + 0.085);
+            osc2.frequency.setValueAtTime(1140, now + 0.045);
+            osc2.frequency.exponentialRampToValueAtTime(1520, now + 0.13);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(ctx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.12);
+            osc2.start(now + 0.045);
+            osc2.stop(now + 0.19);
+          } else if (type === 'levelup') {
+            const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5];
+            notes.forEach((freq, i) => {
+              const t = now + i * 0.068;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = i % 2 === 0 ? 'triangle' : 'sawtooth';
+              osc.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.001, t);
+              g.gain.linearRampToValueAtTime(i === notes.length - 1 ? 0.14 : 0.09, t + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, t + (i === notes.length - 1 ? 0.48 : 0.2));
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.5);
+            });
+            const sub = ctx.createOscillator();
+            const subG = ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(130.81, now);
+            sub.frequency.exponentialRampToValueAtTime(261.63, now + 0.35);
+            subG.gain.setValueAtTime(0.12, now);
+            subG.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            sub.connect(subG);
+            subG.connect(ctx.destination);
+            sub.start(now);
+            sub.stop(now + 0.46);
+          } else if (type === 'reward') {
+            [587.33, 739.99, 880, 1174.66].forEach((freq, i) => {
+              const t = now + i * 0.05;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.001, t);
+              g.gain.linearRampToValueAtTime(0.1, t + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.36);
+            });
+          } else {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.05);
+            g.gain.setValueAtTime(0.05, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          }
+        } catch (e) {}
+      }
+
+      // ---------- Floating Particle Spark Burst ----------
+      function spawnSparkBurst(x, y, colors = ['#00f0ff', '#00ff88', '#9d4edd', '#ffb703'], count = 16) {
+        const cx = typeof x === 'number' ? x : window.innerWidth / 2;
+        const cy = typeof y === 'number' ? y : window.innerHeight / 2;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'spark-particle';
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const dist = 34 + Math.random() * 58;
+          const size = 4 + Math.random() * 5;
+          const color = colors[i % colors.length];
+          p.style.left = `${cx - size / 2}px`;
+          p.style.top = `${cy - size / 2}px`;
+          p.style.width = `${size}px`;
+          p.style.height = `${size}px`;
+          p.style.background = color;
+          p.style.boxShadow = `0 0 10px ${color}`;
+          p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          p.style.setProperty('--dur', `${480 + Math.floor(Math.random() * 240)}ms`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 760);
+        }
+      }
+
+      // ---------- Default Levels & Milestones ----------
+      function createDefaultLevels() {
+        return [
+          {
+            id: uid('lv'), xp: 0, title: 'E-Rank Rookie',
+            headline: '[SYSTEM INITIALIZED]',
+            message: 'Every Shadow Monarch starts at Level 1. Complete your daily quests.',
+            color: '#00f0ff', style: 'shockwave'
+          },
+          {
+            id: uid('lv'), xp: 250, title: 'D-Rank Grinder',
+            headline: '[LEVEL UP! YOU HAVE AWAKENED]',
+            message: 'Your discipline is forging real momentum. Stay relentless.',
+            color: '#00ff88', style: 'glitch'
+          },
+          {
+            id: uid('lv'), xp: 600, title: 'C-Rank Awakened',
+            headline: '[RANK UP // C-RANK ACHIEVED]',
+            message: 'Consistency is now your weapon. Keep pushing past resistance.',
+            color: '#9d4edd', style: 'shockwave'
+          },
+          {
+            id: uid('lv'), xp: 1100, title: 'B-Rank Vanguard',
+            headline: '[POWER SURGE // B-RANK]',
+            message: 'You operate above average. Protect your streak at all costs.',
+            color: '#00f0ff', style: 'glitch'
+          },
+          {
+            id: uid('lv'), xp: 1800, title: 'A-Rank Sovereign',
+            headline: '[ELITE TIER // A-RANK UNLOCKED]',
+            message: 'Mastery is forged in daily repetition. Few reach this height.',
+            color: '#ffb703', style: 'gold'
+          },
+          {
+            id: uid('lv'), xp: 2800, title: 'S-Rank Shadow Monarch',
+            headline: '[ARISE // S-RANK MONARCH]',
+            message: 'Absolute self-command unlocked. You own your day.',
+            color: '#ff4d8d', style: 'gold'
+          }
+        ];
+      }
+
+      function createDefaultMilestones() {
+        return [
+          {
+            id: uid('ms'), xp: 100, title: 'FIRST 100 XP',
+            headline: '[MILESTONE // FIRST 100 XP]',
+            message: 'The hardest part is starting. Momentum is officially active.',
+            color: '#ffb703', style: 'gold'
+          }
+        ];
+      }
+
+      function createDefaultState() {
+        const today = toDateKey(new Date());
+        return {
+          version: 3,
+          points: 0,
+          lifetimeXp: 0,
+          quests: [
+            { id: uid('q'), title: 'Morning Physical Conditioning (20 min)', type: 'daily', dateKey: null, category: 'STRENGTH', rank: 'C', xp: 65 },
+            { id: uid('q'), title: 'Uninterrupted Deep Focus Session (60 min)', type: 'daily', dateKey: null, category: 'FOCUS', rank: 'A', xp: 150 },
+            { id: uid('q'), title: 'Customize My Levels, Alerts & Rewards', type: 'once', dateKey: today, category: 'MINDSET', rank: 'D', xp: 40 }
+          ],
+          completions: {},
+          rewards: [
+            { id: uid('r'), title: '1 Episode of Anime / Guilt-Free Break', description: 'Unwind without guilt after earning your XP', cost: 80 },
+            { id: uid('r'), title: 'Favorite Coffee or Treat Upgrade', description: 'Real-world discipline payout', cost: 150 }
+          ],
+          redemptions: [],
+          levels: createDefaultLevels(),
+          milestones: createDefaultMilestones(),
+          triggeredMilestones: [],
+          settings: {
+            accent: '#00f0ff',
+            title: 'SYSTEM // DISCIPLINE',
+            playerName: 'HUNTER',
+            questsLabel: 'DAILY QUESTS',
+            rewardsLabel: 'REWARDS',
+            currency: 'XP',
+            showRewards: true,
+            sound: true,
+            categories: ['STRENGTH', 'FOCUS', 'INTELLECT', 'MINDSET']
+          },
+          lastSynced: new Date().toISOString()
+        };
+      }
+
+      function sortLevelsInPlace(levels) {
+        levels.sort((a, b) => (Number(a.xp) || 0) - (Number(b.xp) || 0));
+      }
+
+      function migrateState(loaded) {
+        const defaults = createDefaultState();
+        if (!loaded || typeof loaded !== 'object') return defaults;
+
+        const merged = {
+          ...defaults,
+          ...loaded,
+          version: 3,
+          points: Number(loaded.points) || 0,
+          lifetimeXp: Number(loaded.lifetimeXp) || 0,
+          quests: Array.isArray(loaded.quests) ? loaded.quests : defaults.quests,
+          completions: loaded.completions && typeof loaded.completions === 'object' ? loaded.completions : {},
+          rewards: Array.isArray(loaded.rewards)
+            ? loaded.rewards.map(r => ({ description: '', ...r }))
+            : defaults.rewards,
+          redemptions: Array.isArray(loaded.redemptions) ? loaded.redemptions : [],
+          settings: {
+            ...defaults.settings,
+            ...(loaded.settings || {}),
+            categories: Array.isArray(loaded.settings?.categories) && loaded.settings.categories.length
+              ? loaded.settings.categories
+              : defaults.settings.categories
+          }
+        };
+
+        if (!Array.isArray(loaded.levels) || loaded.levels.length === 0) {
+          if (Array.isArray(loaded.settings?.rankTitles) && loaded.settings.rankTitles.length > 0) {
+            const baseLevels = createDefaultLevels();
+            merged.levels = loaded.settings.rankTitles.map((rt, idx) => {
+              const fallback = baseLevels[idx] || baseLevels[baseLevels.length - 1];
+              return {
+                id: uid('lv'),
+                xp: idx === 0 ? 0 : Math.max(100, (Number(rt.minLv) - 1) * 200),
+                title: rt.title || fallback.title,
+                headline: fallback.headline,
+                message: fallback.message,
+                color: fallback.color,
+                style: fallback.style
+              };
+            });
+          } else {
+            merged.levels = defaults.levels;
+          }
+        }
+
+        if (!Array.isArray(loaded.milestones)) merged.milestones = defaults.milestones;
+        if (!Array.isArray(loaded.triggeredMilestones)) {
+          merged.triggeredMilestones = merged.milestones
+            .filter(m => merged.lifetimeXp >= Number(m.xp))
+            .map(m => m.id);
+        }
+
+        sortLevelsInPlace(merged.levels);
+        return merged;
+      }
+
+      // ---------- IndexedDB + localStorage Fallback Engine ----------
+      let storageEngine = 'INDEXEDDB';
+
+      function openIDB() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === 'undefined') {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error('IDB open failed'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function loadPersistedState() {
+        try {
+          const db = await openIDB();
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const store = tx.objectStore(DB_STORE);
+            const getReq = store.get(DB_KEY);
+            getReq.onsuccess = () => resolve(getReq.result);
+            getReq.onerror = () => reject(getReq.error);
+          });
+          storageEngine = 'INDEXEDDB';
+          if (data && typeof data === 'object' && Array.isArray(data.quests)) {
+            return migrateState(data);
+          }
+        } catch (err) {
+          storageEngine = 'LOCALSTORAGE';
+        }
+
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Array.isArray(parsed.quests)) {
+              return migrateState(parsed);
+            }
+          }
+        } catch (err) {
+          storageEngine = 'MEMORY ONLY';
+        }
+
+        return createDefaultState();
+      }
+
+      async function persistState() {
+        state.lastSynced = new Date().toISOString();
+        try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+
+        try {
+          const db = await openIDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            const store = tx.objectStore(DB_STORE);
+            const putReq = store.put(state, DB_KEY);
+            putReq.onsuccess = () => resolve();
+            putReq.onerror = () => reject(putReq.error);
+          });
+          storageEngine = 'INDEXEDDB';
+        } catch (err) {
+          storageEngine = 'LOCALSTORAGE';
+        }
+      }
+
+      // ---------- Runtime State ----------
+      let state = createDefaultState();
+      let selectedDate = toDateKey(new Date());
+      let activeTab = 'quests';
+      let activeCategory = 'ALL';
+      let activeSettingsTab = 'general';
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const box = document.getElementById('system-toast');
+        document.getElementById('toast-text').textContent = msg;
+        box.classList.remove('hidden', 'toast-active');
+        void box.offsetWidth;
+        box.classList.add('toast-active');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+      }
+
+      function getLevelStatus(xp) {
+        const safeXp = Math.max(0, Number(xp) || 0);
+        const levels = state.levels && state.levels.length ? state.levels : createDefaultLevels();
+        sortLevelsInPlace(levels);
+
+        let idx = 0;
+        for (let i = 0; i < levels.length; i++) {
+          if (safeXp >= (Number(levels[i].xp) || 0)) idx = i;
+        }
+        const current = levels[idx];
+        const next = levels[idx + 1] || null;
+        const currThreshold = Number(current.xp) || 0;
+        const nextThreshold = next ? Number(next.xp) : currThreshold;
+        const span = next ? Math.max(1, nextThreshold - currThreshold) : 1;
+        const progressPct = next ? Math.min(100, Math.round(((safeXp - currThreshold) / span) * 100)) : 100;
+
+        return { levelNumber: idx + 1, current, next, safeXp, nextThreshold, progressPct };
+      }
+
+      function showCelebration(config, tagLabel = 'SYSTEM NOTIFICATION', forceSound = false) {
+        const overlay = document.getElementById('celebration-overlay');
+        const card = document.getElementById('celeb-card');
+        const shockWrap = document.getElementById('celeb-shockwave-wrap');
+
+        const color = config.color || '#00f0ff';
+        const rgb = hexToRgbTuple(color);
+        const style = config.style || 'shockwave';
+
+        overlay.style.setProperty('--celeb-color', color);
+        overlay.style.setProperty('--celeb-glow', `rgba(${rgb}, 0.55)`);
+        overlay.classList.remove('style-glitch', 'style-gold', 'style-shockwave');
+        overlay.classList.add(`style-${style}`);
+        shockWrap.classList.toggle('hidden', style !== 'shockwave');
+
+        document.getElementById('celeb-tag').textContent = tagLabel;
+        document.getElementById('celeb-headline').textContent = config.headline || '[LEVEL UP!]';
+        document.getElementById('celeb-rank-title').textContent = config.title || 'AWAKENED';
+        document.getElementById('celeb-message').textContent = config.message || 'Your discipline has reached a new level.';
+
+        card.classList.remove('celeb-card-in');
+        void card.offsetWidth;
+        card.classList.add('celeb-card-in');
+        overlay.classList.remove('hidden');
+
+        playSciFiSound('levelup', forceSound);
+        spawnSparkBurst(window.innerWidth / 2, window.innerHeight / 2, [color, '#00f0ff', '#ffb703', '#9d4edd', '#00ff88'], 28);
+      }
+
+      function getQuestsForDate(dateKey) {
+        return state.quests.filter(q => q.type === 'daily' || q.dateKey === dateKey);
+      }
+
+      function getDaySummary(dateKey) {
+        const list = getQuestsForDate(dateKey);
+        const compMap = state.completions[dateKey] || {};
+        const total = list.length;
+        let done = 0;
+        let earned = 0;
+        for (const q of list) {
+          if (compMap[q.id]) {
+            done++;
+            earned += Number(compMap[q.id].xp) || Number(q.xp) || 0;
+          }
+        }
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { total, done, pct, earned };
+      }
+
+      function computeStreaks() {
+        const todayKey = toDateKey(new Date());
+        let current = 0;
+        let cursor = todayKey;
+        if (getDaySummary(todayKey).done === 0) cursor = shiftDateKey(todayKey, -1);
+        while (getDaySummary(cursor).done > 0) {
+          current++;
+          cursor = shiftDateKey(cursor, -1);
+          if (current > 3650) break;
+        }
+
+        const activeDays = Object.keys(state.completions)
+          .filter(k => Object.keys(state.completions[k] || {}).length > 0)
+          .sort();
+        let best = 0;
+        let run = 0;
+        let prev = null;
+        for (const k of activeDays) {
+          if (prev && shiftDateKey(prev, 1) === k) run++;
+          else run = 1;
+          if (run > best) best = run;
+          prev = k;
+        }
+        return { current, best: Math.max(best, current) };
+      }
+
+      // ---------- Theme & Rendering ----------
+      function applyTheme() {
+        const accent = state.settings.accent || '#00f0ff';
+        document.documentElement.style.setProperty('--accent', accent);
+        document.documentElement.style.setProperty('--accent-rgb', hexToRgbTuple(accent));
+
+        document.getElementById('hud-title').textContent = state.settings.title || 'SYSTEM // DISCIPLINE';
+        document.getElementById('quests-section-label').textContent = state.settings.questsLabel || 'DAILY QUESTS';
+        document.getElementById('nav-rewards-label').textContent = state.settings.rewardsLabel || 'REWARDS';
+        document.getElementById('hud-currency-mini').textContent = state.settings.currency || 'XP';
+        document.querySelectorAll('.currency-unit').forEach(el => {
+          el.textContent = state.settings.currency || 'XP';
+        });
+
+        const muteBtn = document.getElementById('btn-header-mute');
+        const soundOn = state.settings.sound !== false;
+        muteBtn.innerHTML = soundOn
+          ? svgIcon('volume-2', 16, 'var(--accent)')
+          : svgIcon('volume-x', 16, '#64748b');
+        muteBtn.title = soundOn ? 'Sound ON (Tap to Mute)' : 'Sound Muted (Tap to Unmute)';
+
+        const showRewards = state.settings.showRewards !== false;
+        const rewardsNavBtn = document.getElementById('nav-btn-rewards');
+        const navGrid = document.getElementById('bottom-nav-grid');
+        rewardsNavBtn.classList.toggle('hidden', !showRewards);
+        navGrid.classList.toggle('grid-3', showRewards);
+        navGrid.classList.toggle('grid-2', !showRewards);
+        if (!showRewards && activeTab === 'rewards') activeTab = 'quests';
+      }
+
+      function renderHeader() {
+        const lv = getLevelStatus(state.lifetimeXp);
+        document.getElementById('hud-subtitle').textContent =
+          `${state.settings.playerName || 'HUNTER'} // LV. ${lv.levelNumber} · ${lv.current.title}`;
+        document.getElementById('hud-points').textContent = state.points;
+      }
+
+      function renderNav() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === activeTab;
+          btn.style.color = active ? 'var(--accent)' : '#64748b';
+          btn.style.borderTop = active ? '2px solid var(--accent)' : '2px solid transparent';
+          btn.style.background = active ? 'rgba(var(--accent-rgb), 0.10)' : 'transparent';
+        });
+        document.getElementById('view-quests').classList.toggle('hidden', activeTab !== 'quests');
+        document.getElementById('view-status').classList.toggle('hidden', activeTab !== 'status');
+        document.getElementById('view-rewards').classList.toggle('hidden', activeTab !== 'rewards');
+      }
+
+      function renderQuestsView(burstQuestId = null) {
+        const todayKey = toDateKey(new Date());
+        const dt = parseDateKey(selectedDate);
+        let label = dt.toLocaleDateString(undefined, { weekday: 'long' }).toUpperCase();
+        if (selectedDate === todayKey) label = 'TODAY';
+        else if (selectedDate === shiftDateKey(todayKey, -1)) label = 'YESTERDAY';
+        else if (selectedDate === shiftDateKey(todayKey, 1)) label = 'TOMORROW';
+
+        document.getElementById('date-label').textContent = label;
+        document.getElementById('date-sub').textContent = dt.toLocaleDateString(undefined, {
+          weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+        }).toUpperCase();
+        document.getElementById('btn-jump-today').classList.toggle('hidden', selectedDate === todayKey);
+
+        const summary = getDaySummary(selectedDate);
+        const streaks = computeStreaks();
+        const lv = getLevelStatus(state.lifetimeXp);
+
+        document.getElementById('streak-count').textContent = streaks.current;
+        document.getElementById('daily-done-count').textContent = summary.done;
+        document.getElementById('daily-total-count').textContent = summary.total;
+        document.getElementById('daily-pct').textContent = `${summary.pct}%`;
+        document.getElementById('daily-progress-bar').style.width = `${summary.pct}%`;
+        document.getElementById('day-earned-xp').textContent = summary.earned;
+        document.getElementById('hud-rank-badge').textContent = lv.current.title;
+        document.getElementById('hud-next-lv').textContent = lv.next
+          ? `${lv.safeXp}/${lv.nextThreshold}`
+          : 'MAX';
+
+        const cats = ['ALL', ...(state.settings.categories || [])];
+        if (!cats.includes(activeCategory)) activeCategory = 'ALL';
+        document.getElementById('category-filter-bar').innerHTML = cats.map(c => {
+          const isAct = c === activeCategory;
+          return `<button data-cat="${esc(c)}" class="cat-pill font-tech ${isAct ? 'active' : ''}">${esc(c)}</button>`;
+        }).join('');
+
+        const dayQuests = getQuestsForDate(selectedDate);
+        const visible = activeCategory === 'ALL' ? dayQuests : dayQuests.filter(q => q.category === activeCategory);
+        const compMap = state.completions[selectedDate] || {};
+        const listEl = document.getElementById('quest-list');
+        const unit = esc(state.settings.currency || 'XP');
+
+        if (visible.length === 0) {
+          listEl.innerHTML = `
+            <div class="hud-panel text-center stack-2" style="padding:1.75rem;">
+              <p class="font-tech font-bold uppercase accent-text" style="font-size:12px;">[NO ACTIVE QUESTS]</p>
+              <p style="font-size:12px;color:#94a3b8;">Tap <strong>+ ADD</strong> above to create a custom daily or one-time quest.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = visible.map((q, idx) => {
+          const isDone = Boolean(compMap[q.id]);
+          const hasRank = q.rank && q.rank !== 'NONE';
+          const rankBadge = hasRank
+            ? `<span class="rank-badge rank-${esc(q.rank)}">${esc(q.rank)}-RANK</span>`
+            : '';
+          const burstClass = burstQuestId === q.id ? 'quest-burst' : '';
+          return `
+            <div class="hud-panel quest-card flex items-center gap-3 ${burstClass}" style="padding:0.875rem;${isDone ? 'opacity:0.72;border-color:rgba(0,255,136,0.55);' : ''}">
+              <button data-act="toggle" data-id="${q.id}" class="shrink-0 flex items-center justify-center" style="width:44px;height:44px;border:2px solid ${isDone ? '#00ff88' : 'rgba(129,140,248,0.42)'};background:${isDone ? 'rgba(0,255,136,0.16)' : '#090d18'};color:${isDone ? '#00ff88' : 'transparent'};clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);" aria-label="Toggle quest completion">
+                ${isDone ? svgIcon('check', 20, '#00ff88') : '<span style="width:10px;height:10px;background:rgba(129,140,248,0.42);transform:rotate(45deg);display:block;"></span>'}
+              </button>
+
+              <div data-act="toggle" data-id="${q.id}" class="flex-1 min-w-0" style="cursor:pointer;padding:2px 0;">
+                <p class="font-semibold ${isDone ? 'line-through' : ''}" style="font-size:14px;line-height:1.35;color:${isDone ? '#94a3b8' : '#ffffff'};">${esc(q.title)}</p>
+                <div class="flex flex-wrap items-center gap-1-5 font-tech uppercase" style="margin-top:6px;font-size:10px;">
+                  ${rankBadge}
+                  <span style="padding:2px 6px;background:#090d18;border:1px solid rgba(99,102,241,0.3);color:#c7d2fe;">${esc(q.category)}</span>
+                  <span class="text-emerald font-bold">+${Number(q.xp) || 0} ${unit}</span>
+                  <span style="color:#94a3b8;">${q.type === 'daily' ? 'DAILY' : 'ONCE'}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-act="up" data-id="${q.id}" ${idx === 0 ? 'disabled' : ''} class="flex items-center justify-center" style="width:30px;height:30px;background:#090d18;border:1px solid rgba(99,102,241,0.25);color:#94a3b8;" title="Move Up" aria-label="Move Up">${svgIcon('chevron-up', 14)}</button>
+                <button data-act="down" data-id="${q.id}" ${idx === visible.length - 1 ? 'disabled' : ''} class="flex items-center justify-center" style="width:30px;height:30px;background:#090d18;border:1px solid rgba(99,102,241,0.25);color:#94a3b8;" title="Move Down" aria-label="Move Down">${svgIcon('chevron-down', 14)}</button>
+                <button data-act="edit" data-id="${q.id}" class="flex items-center justify-center" style="width:30px;height:30px;background:#090d18;border:1px solid rgba(99,102,241,0.25);color:#94a3b8;" title="Edit Quest" aria-label="Edit Quest">${svgIcon('pencil', 13)}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderStatusView() {
+        const lv = getLevelStatus(state.lifetimeXp);
+        const streaks = computeStreaks();
+        let totalCleared = 0;
+        Object.values(state.completions).forEach(map => {
+          totalCleared += Object.keys(map || {}).length;
+        });
+
+        document.getElementById('status-player-name').textContent = state.settings.playerName || 'HUNTER';
+        document.getElementById('status-rank-pill').textContent = lv.current.title;
+        document.getElementById('status-level-label').textContent = `LEVEL ${lv.levelNumber}`;
+        document.getElementById('status-xp-label').textContent = lv.next
+          ? `${lv.safeXp} / ${lv.nextThreshold} ${state.settings.currency || 'XP'}`
+          : `${lv.safeXp} ${state.settings.currency || 'XP'} (MAX LEVEL)`;
+        document.getElementById('status-xp-bar').style.width = `${lv.progressPct}%`;
+
+        document.getElementById('stat-current-streak').textContent = streaks.current;
+        document.getElementById('stat-best-streak').textContent = streaks.best;
+        document.getElementById('stat-total-cleared').textContent = totalCleared;
+        document.getElementById('stat-lifetime-xp').textContent = state.lifetimeXp;
+
+        const todayKey = toDateKey(new Date());
+        const barsEl = document.getElementById('weekly-bars');
+        const barHtml = [];
+        for (let i = 6; i >= 0; i--) {
+          const k = shiftDateKey(todayKey, -i);
+          const s = getDaySummary(k);
+          const dayShort = parseDateKey(k).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2).toUpperCase();
+          barHtml.push(`
+            <button data-jump="${k}" class="flex flex-col items-center justify-end gap-1-5" style="height:100%;">
+              <span class="font-tech" style="font-size:9px;color:${s.pct > 0 ? '#00ff88' : '#475569'};">${s.pct}%</span>
+              <div class="w-full flex-1 flex items-end" style="background:#090d18;border:1px solid rgba(99,102,241,0.2);padding:2px;">
+                <div style="width:100%;height:${s.pct === 0 ? 4 : Math.max(8, s.pct)}%;background:${s.pct > 0 ? 'linear-gradient(180deg,#00ff88,var(--accent))' : '#1e293b'};box-shadow:${s.pct >= 80 ? 'var(--glow-sm)' : 'none'};transition:height 0.3s ease;"></div>
+              </div>
+              <span class="font-tech" style="font-size:10px;color:${k === todayKey ? '#fff' : '#64748b'};font-weight:${k === todayKey ? '700' : '400'};">${dayShort}</span>
+            </button>
+          `);
+        }
+        barsEl.innerHTML = barHtml.join('');
+
+        const matrixEl = document.getElementById('matrix-grid');
+        const cells = [];
+        for (let i = 27; i >= 0; i--) {
+          const k = shiftDateKey(todayKey, -i);
+          const s = getDaySummary(k);
+          const dt = parseDateKey(k);
+          let bg = 'rgba(13, 19, 36, 0.9)';
+          let border = 'rgba(99, 102, 241, 0.22)';
+          let text = '#64748b';
+          if (s.pct > 0 && s.pct < 50) {
+            bg = 'rgba(157, 78, 221, 0.28)'; border = 'rgba(157, 78, 221, 0.6)'; text = '#f3e8ff';
+          } else if (s.pct >= 50 && s.pct < 100) {
+            bg = 'rgba(var(--accent-rgb), 0.35)'; border = 'rgba(var(--accent-rgb), 0.8)'; text = '#ffffff';
+          } else if (s.pct === 100) {
+            bg = '#00ff88'; border = '#00ff88'; text = '#050814';
+          }
+          cells.push(`
+            <button data-jump="${k}" class="flex items-center justify-center font-tech font-bold" style="height:40px;font-size:10px;background:${bg};border:1px solid ${border};color:${text};">
+              ${dt.getDate()}
+            </button>
+          `);
+        }
+        matrixEl.innerHTML = cells.join('');
+      }
+
+      function renderRewardsView() {
+        const unit = esc(state.settings.currency || 'XP');
+        document.getElementById('rewards-balance').textContent = state.points;
+
+        const listEl = document.getElementById('rewards-list');
+        if (state.rewards.length === 0) {
+          listEl.innerHTML = `
+            <div class="hud-panel text-center stack-1-5" style="padding:1.75rem;">
+              <p class="font-tech font-bold uppercase accent-text" style="font-size:12px;">[SHOP EMPTY]</p>
+              <p style="font-size:12px;color:#94a3b8;">Create custom real-world rewards to cash in your earned ${unit}.</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = state.rewards.map(r => {
+            const canBuy = state.points >= r.cost;
+            const pct = Math.min(100, Math.round((state.points / Math.max(1, r.cost)) * 100));
+            return `
+              <div class="hud-panel stack-3" style="padding:1rem;">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h4 class="font-semibold" style="font-size:14px;color:#fff;">${esc(r.title)}</h4>
+                    ${r.description ? `<p style="font-size:12px;color:rgba(199,210,254,0.72);margin-top:3px;">${esc(r.description)}</p>` : ''}
+                    <p class="font-tech font-bold text-gold" style="font-size:12px;margin-top:5px;">${r.cost} ${unit}</p>
+                  </div>
+                  <button data-ract="edit" data-id="${r.id}" class="flex items-center justify-center shrink-0" style="width:34px;height:34px;background:#090d18;border:1px solid rgba(99,102,241,0.25);color:#94a3b8;" aria-label="Edit reward">${svgIcon('pencil', 14)}</button>
+                </div>
+                <div style="width:100%;height:6px;background:#090d18;overflow:hidden;">
+                  <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#9d4edd,#ffb703);transition:width 0.3s ease;"></div>
+                </div>
+                <button data-ract="redeem" data-id="${r.id}" ${canBuy ? '' : 'disabled'} class="hud-btn w-full font-tech font-bold uppercase ${canBuy ? 'hud-btn-primary' : ''}" style="height:42px;font-size:12px;${canBuy ? '' : 'background:#090d18;border:1px solid rgba(99,102,241,0.16);color:#64748b;'}">
+                  ${canBuy ? 'REDEEM REWARD' : `NEED ${r.cost - state.points} MORE ${unit}`}
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const logEl = document.getElementById('redemption-log');
+        if (state.redemptions.length === 0) {
+          logEl.innerHTML = `<p class="font-tech uppercase text-dim" style="font-size:11px;">NO REDEMPTIONS LOGGED YET.</p>`;
+        } else {
+          logEl.innerHTML = state.redemptions.slice(0, 12).map(item => `
+            <div class="flex items-center justify-between" style="padding:8px 0;border-bottom:1px solid rgba(99,102,241,0.15);font-size:12px;">
+              <div>
+                <p style="color:#e2e8f0;font-weight:500;">${esc(item.title)}</p>
+                <p class="font-tech uppercase text-dim" style="font-size:10px;margin-top:2px;">${new Date(item.at).toLocaleString()}</p>
+              </div>
+              <span class="font-tech font-bold text-rose">-${item.cost} ${unit}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderAll(burstQuestId = null) {
+        applyTheme();
+        renderHeader();
+        renderNav();
+        renderQuestsView(burstQuestId);
+        if (activeTab === 'status') renderStatusView();
+        if (activeTab === 'rewards') renderRewardsView();
+      }
+
+      // ---------- Quest Toggle + Spark Burst + Level/Milestone Trigger ----------
+      function toggleQuest(id, clickEvent = null) {
+        const quest = state.quests.find(q => q.id === id);
+        if (!quest) return;
+        if (!state.completions[selectedDate]) state.completions[selectedDate] = {};
+        const compMap = state.completions[selectedDate];
+
+        const prevLv = getLevelStatus(state.lifetimeXp);
+        const prevStreak = computeStreaks().current;
+        const pts = Number(quest.xp) || 0;
+        const unit = state.settings.currency || 'XP';
+
+        if (compMap[id]) {
+          const loggedXp = Number(compMap[id].xp) || pts;
+          delete compMap[id];
+          state.points = Math.max(0, state.points - loggedXp);
+          state.lifetimeXp = Math.max(0, state.lifetimeXp - loggedXp);
+          playSciFiSound('click');
+          persistState();
+          renderAll();
+          return;
+        }
+
+        compMap[id] = { xp: pts, at: new Date().toISOString() };
+        state.points += pts;
+        state.lifetimeXp += pts;
+
+        if (clickEvent) spawnSparkBurst(clickEvent.clientX, clickEvent.clientY);
+
+        const newLv = getLevelStatus(state.lifetimeXp);
+        const newStreak = computeStreaks().current;
+        const daySum = getDaySummary(selectedDate);
+
+        let hitMilestone = null;
+        for (const m of (state.milestones || [])) {
+          if (state.lifetimeXp >= (Number(m.xp) || 0) && !state.triggeredMilestones.includes(m.id)) {
+            state.triggeredMilestones.push(m.id);
+            hitMilestone = m;
+            break;
+          }
+        }
+
+        if (newLv.levelNumber > prevLv.levelNumber) {
+          showCelebration(newLv.current, `LEVEL ${newLv.levelNumber} ACHIEVED`);
+          showToast(`[LEVEL UP // LV. ${newLv.levelNumber}] +${pts} ${unit}`);
+        } else if (hitMilestone) {
+          showCelebration(hitMilestone, `MILESTONE // ${hitMilestone.xp} ${unit}`);
+          showToast(`[MILESTONE REACHED] +${pts} ${unit}`);
+        } else if (daySum.total > 0 && daySum.pct === 100) {
+          playSciFiSound('levelup');
+          showToast(`[ALL DAILY QUESTS CLEARED]`);
+        } else if (newStreak > prevStreak) {
+          playSciFiSound('tick');
+          showToast(`[STREAK EXTENDED // ${newStreak} DAYS]`);
+        } else {
+          playSciFiSound('tick');
+          showToast(`[QUEST COMPLETED] +${pts} ${unit}`);
+        }
+
+        persistState();
+        renderAll(id);
+      }
+
+      function reorderQuest(id, direction) {
+        const dayQuests = getQuestsForDate(selectedDate);
+        const visible = activeCategory === 'ALL' ? dayQuests : dayQuests.filter(q => q.category === activeCategory);
+        const visIdx = visible.findIndex(q => q.id === id);
+        const swapVisIdx = visIdx + direction;
+        if (visIdx < 0 || swapVisIdx < 0 || swapVisIdx >= visible.length) return;
+
+        const targetId = visible[swapVisIdx].id;
+        const idxA = state.quests.findIndex(q => q.id === id);
+        const idxB = state.quests.findIndex(q => q.id === targetId);
+        if (idxA < 0 || idxB < 0) return;
+
+        [state.quests[idxA], state.quests[idxB]] = [state.quests[idxB], state.quests[idxA]];
+        playSciFiSound('click');
+        persistState();
+        renderQuestsView();
+      }
+
+      // ---------- Modals ----------
+      function openQuestModal(questId = null) {
+        const catSelect = document.getElementById('q-category');
+        const cats = state.settings.categories?.length ? state.settings.categories : ['GENERAL'];
+        catSelect.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+        const delBtn = document.getElementById('btn-delete-quest-modal');
+        if (questId) {
+          const q = state.quests.find(item => item.id === questId);
+          if (!q) return;
+          document.getElementById('modal-quest-title').textContent = 'EDIT QUEST';
+          document.getElementById('q-id').value = q.id;
+          document.getElementById('q-title').value = q.title;
+          document.getElementById('q-type').value = q.type || 'daily';
+          if (!cats.includes(q.category)) {
+            catSelect.innerHTML += `<option value="${esc(q.category)}">${esc(q.category)}</option>`;
+          }
+          catSelect.value = q.category;
+          document.getElementById('q-rank').value = q.rank || 'NONE';
+          document.getElementById('q-xp').value = q.xp || 50;
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('modal-quest-title').textContent = 'NEW QUEST';
+          document.getElementById('q-id').value = '';
+          document.getElementById('q-title').value = '';
+          document.getElementById('q-type').value = 'daily';
+          catSelect.value = activeCategory !== 'ALL' && cats.includes(activeCategory) ? activeCategory : cats[0];
+          document.getElementById('q-rank').value = 'C';
+          document.getElementById('q-xp').value = 65;
+          delBtn.classList.add('hidden');
+        }
+        document.getElementById('modal-quest').classList.remove('hidden');
+        document.getElementById('q-title').focus();
+      }
+
+      function openRewardModal(rewardId = null) {
+        const delBtn = document.getElementById('btn-delete-reward-modal');
+        if (rewardId) {
+          const r = state.rewards.find(item => item.id === rewardId);
+          if (!r) return;
+          document.getElementById('modal-reward-title').textContent = 'EDIT REWARD';
+          document.getElementById('r-id').value = r.id;
+          document.getElementById('r-title').value = r.title;
+          document.getElementById('r-desc').value = r.description || '';
+          document.getElementById('r-cost').value = r.cost;
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('modal-reward-title').textContent = 'NEW REWARD';
+          document.getElementById('r-id').value = '';
+          document.getElementById('r-title').value = '';
+          document.getElementById('r-desc').value = '';
+          document.getElementById('r-cost').value = 100;
+          delBtn.classList.add('hidden');
+        }
+        document.getElementById('modal-reward').classList.remove('hidden');
+        document.getElementById('r-title').focus();
+      }
+
+      function redeemReward(id, clickEvent = null) {
+        const r = state.rewards.find(item => item.id === id);
+        if (!r || state.points < r.cost) return;
+        state.points -= r.cost;
+        state.redemptions.unshift({ id: uid('red'), title: r.title, cost: r.cost, at: new Date().toISOString() });
+        if (clickEvent) spawnSparkBurst(clickEvent.clientX, clickEvent.clientY, ['#ffb703', '#00ff88', '#00f0ff'], 20);
+        playSciFiSound('reward');
+        persistState();
+        renderAll();
+        showToast(`[REWARD CLAIMED] ${r.title.toUpperCase()}`);
+      }
+
+      function openLevelModal(kind, id = null) {
+        document.getElementById('lv-kind').value = kind;
+        const delBtn = document.getElementById('btn-delete-level-modal');
+        const list = kind === 'level' ? state.levels : state.milestones;
+        const item = id ? list.find(x => x.id === id) : null;
+
+        if (item) {
+          document.getElementById('modal-level-heading').textContent = kind === 'level' ? 'EDIT LEVEL & ALERT' : 'EDIT MILESTONE ALERT';
+          document.getElementById('lv-id').value = item.id;
+          document.getElementById('lv-title').value = item.title;
+          document.getElementById('lv-xp').value = item.xp;
+          document.getElementById('lv-headline').value = item.headline || '[LEVEL UP!]';
+          document.getElementById('lv-message').value = item.message || '';
+          document.getElementById('lv-style').value = item.style || 'shockwave';
+          document.getElementById('lv-color').value = item.color || '#00f0ff';
+          document.getElementById('lv-color-hex').textContent = (item.color || '#00f0ff').toUpperCase();
+          delBtn.classList.toggle('hidden', kind === 'level' && state.levels.length <= 1);
+        } else {
+          const maxXp = list.length ? Math.max(...list.map(x => Number(x.xp) || 0)) : 0;
+          document.getElementById('modal-level-heading').textContent = kind === 'level' ? 'ADD CUSTOM LEVEL' : 'ADD MILESTONE ALERT';
+          document.getElementById('lv-id').value = '';
+          document.getElementById('lv-title').value = kind === 'level' ? 'New Rank Title' : 'XP Milestone';
+          document.getElementById('lv-xp').value = maxXp + 500;
+          document.getElementById('lv-headline').value = kind === 'level' ? '[LEVEL UP! NEW POWER UNLOCKED]' : '[MILESTONE ACHIEVED]';
+          document.getElementById('lv-message').value = 'Your discipline is compounding every single day.';
+          document.getElementById('lv-style').value = 'glitch';
+          document.getElementById('lv-color').value = '#00f0ff';
+          document.getElementById('lv-color-hex').textContent = '#00F0FF';
+          delBtn.classList.add('hidden');
+        }
+        document.getElementById('modal-level').classList.remove('hidden');
+      }
+
+      function renderSettingsModal() {
+        document.querySelectorAll('.stab-btn').forEach(btn => {
+          const act = btn.dataset.stab === activeSettingsTab;
+          btn.style.borderColor = act ? 'var(--accent)' : 'rgba(99,102,241,0.28)';
+          btn.style.color = act ? 'var(--accent)' : '#94a3b8';
+          btn.style.background = act ? 'rgba(var(--accent-rgb), 0.16)' : 'transparent';
+        });
+
+        ['general', 'levels', 'taxonomy', 'data'].forEach(t => {
+          document.getElementById(`stab-${t}`).classList.toggle('hidden', activeSettingsTab !== t);
+        });
+
+        document.getElementById('cfg-color-picker').value = state.settings.accent || '#00f0ff';
+        document.getElementById('cfg-title').value = state.settings.title || '';
+        document.getElementById('cfg-player').value = state.settings.playerName || '';
+        document.getElementById('cfg-currency').value = state.settings.currency || 'XP';
+        document.getElementById('cfg-quests-label').value = state.settings.questsLabel || '';
+        document.getElementById('cfg-rewards-label').value = state.settings.rewardsLabel || '';
+        document.getElementById('cfg-lifetime-xp').value = state.lifetimeXp;
+        document.getElementById('cfg-points-balance').value = state.points;
+        document.getElementById('cfg-show-rewards').checked = state.settings.showRewards !== false;
+        document.getElementById('cfg-sound').checked = state.settings.sound !== false;
+
+        sortLevelsInPlace(state.levels);
+        const unit = esc(state.settings.currency || 'XP');
+        document.getElementById('cfg-levels-list').innerHTML = state.levels.map((lv, idx) => `
+          <div class="flex items-center justify-between gap-2" style="padding:10px;background:rgba(9,13,24,0.92);border:1px solid rgba(99,102,241,0.25);">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1-5">
+                <span class="shrink-0" style="width:10px;height:10px;border-radius:9999px;background:${esc(lv.color || '#00f0ff')};box-shadow:0 0 8px ${esc(lv.color || '#00f0ff')};"></span>
+                <p class="font-tech font-bold truncate" style="font-size:12px;color:#fff;">LV.${idx + 1} · ${esc(lv.title)}</p>
+              </div>
+              <p class="font-tech uppercase text-muted" style="font-size:10px;margin-top:3px;">${lv.xp} ${unit} · ${esc(lv.style || 'shockwave')}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-preview-lv="${lv.id}" class="flex items-center justify-center" style="width:34px;height:34px;background:rgba(157,78,221,0.2);border:1px solid rgba(157,78,221,0.5);color:#e9d5ff;" title="Preview Animation & Sound" aria-label="Preview Level Animation">${svgIcon('play', 14)}</button>
+              <button data-edit-lv="${lv.id}" class="flex items-center justify-center" style="width:34px;height:34px;background:#131a2e;border:1px solid rgba(99,102,241,0.3);color:#cbd5e1;" title="Edit Level" aria-label="Edit Level">${svgIcon('pencil', 14)}</button>
+            </div>
+          </div>
+        `).join('');
+
+        const msEl = document.getElementById('cfg-milestones-list');
+        if (!state.milestones.length) {
+          msEl.innerHTML = `<p class="font-tech uppercase text-dim" style="font-size:10px;">NO BONUS MILESTONES YET.</p>`;
+        } else {
+          msEl.innerHTML = state.milestones.map(m => `
+            <div class="flex items-center justify-between gap-2" style="padding:10px;background:rgba(9,13,24,0.92);border:1px solid rgba(255,183,3,0.28);">
+              <div class="min-w-0">
+                <p class="font-tech font-bold text-gold truncate" style="font-size:12px;">${esc(m.title)} (${m.xp} ${unit})</p>
+                <p class="font-tech truncate" style="font-size:10px;color:#94a3b8;margin-top:2px;">${esc(m.headline)}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-preview-ms="${m.id}" class="flex items-center justify-center" style="width:34px;height:34px;background:rgba(255,183,3,0.16);border:1px solid rgba(255,183,3,0.45);color:#fde68a;" title="Preview Milestone" aria-label="Preview Milestone">${svgIcon('play', 14)}</button>
+                <button data-edit-ms="${m.id}" class="flex items-center justify-center" style="width:34px;height:34px;background:#131a2e;border:1px solid rgba(99,102,241,0.3);color:#cbd5e1;" title="Edit Milestone" aria-label="Edit Milestone">${svgIcon('pencil', 14)}</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        document.getElementById('cfg-categories-list').innerHTML = (state.settings.categories || []).map((c, idx) => `
+          <div class="flex items-center justify-between gap-2" style="background:rgba(9,13,24,0.92);border:1px solid rgba(99,102,241,0.22);padding:8px 12px;">
+            <span class="font-tech uppercase" style="font-size:12px;color:#e0e7ff;">${esc(c)}</span>
+            <button data-del-cat="${idx}" class="font-tech font-bold uppercase text-rose" style="font-size:10px;">REMOVE</button>
+          </div>
+        `).join('');
+
+        document.getElementById('data-engine-label').textContent = storageEngine;
+        document.getElementById('data-last-sync').textContent = state.lastSynced
+          ? new Date(state.lastSynced).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          : '--';
+        document.getElementById('data-days-count').textContent = Object.keys(state.completions || {}).length;
+        document.getElementById('reset-stage-1').classList.remove('hidden');
+        document.getElementById('reset-stage-2').classList.add('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      // ---------- Event Listeners ----------
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          playSciFiSound('click');
+          renderAll();
+        });
+      });
+
+      document.getElementById('btn-header-mute').addEventListener('click', () => {
+        state.settings.sound = !state.settings.sound;
+        persistState();
+        applyTheme();
+        if (state.settings.sound) playSciFiSound('tick');
+        showToast(state.settings.sound ? '[AUDIO ONLINE]' : '[AUDIO MUTED]');
+      });
+
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        selectedDate = shiftDateKey(selectedDate, -1);
+        renderQuestsView();
+      });
+
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        selectedDate = shiftDateKey(selectedDate, 1);
+        renderQuestsView();
+      });
+
+      document.getElementById('btn-jump-today').addEventListener('click', () => {
+        selectedDate = toDateKey(new Date());
+        renderQuestsView();
+      });
+
+      document.getElementById('category-filter-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-pill');
+        if (!btn) return;
+        activeCategory = btn.dataset.cat;
+        renderQuestsView();
+      });
+
+      document.getElementById('btn-new-quest').addEventListener('click', () => openQuestModal(null));
+
+      document.getElementById('quest-list').addEventListener('click', (e) => {
+        const el = e.target.closest('[data-act]');
+        if (!el) return;
+        const act = el.dataset.act;
+        const id = el.dataset.id;
+        if (act === 'toggle') toggleQuest(id, e);
+        else if (act === 'edit') openQuestModal(id);
+        else if (act === 'up') reorderQuest(id, -1);
+        else if (act === 'down') reorderQuest(id, 1);
+      });
+
+      document.getElementById('q-rank').addEventListener('change', (e) => {
+        const suggested = RANK_DEFAULT_XP[e.target.value];
+        if (suggested && !document.getElementById('q-id').value) {
+          document.getElementById('q-xp').value = suggested;
+        }
+      });
+
+      document.getElementById('quest-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('q-id').value;
+        const title = document.getElementById('q-title').value.trim();
+        const type = document.getElementById('q-type').value;
+        const category = document.getElementById('q-category').value;
+        const rank = document.getElementById('q-rank').value;
+        const xp = Math.max(1, Number(document.getElementById('q-xp').value) || 25);
+        if (!title) return;
+
+        if (id) {
+          const q = state.quests.find(item => item.id === id);
+          if (q) {
+            q.title = title; q.type = type;
+            q.dateKey = type === 'once' ? (q.dateKey || selectedDate) : null;
+            q.category = category; q.rank = rank; q.xp = xp;
+          }
+          showToast('[QUEST UPDATED]');
+        } else {
+          state.quests.push({ id: uid('q'), title, type, dateKey: type === 'once' ? selectedDate : null, category, rank, xp });
+          showToast('[QUEST REGISTERED]');
+        }
+        playSciFiSound('click');
+        persistState();
+        closeModal('modal-quest');
+        renderAll();
+      });
+
+      document.getElementById('btn-delete-quest-modal').addEventListener('click', () => {
+        const id = document.getElementById('q-id').value;
+        if (!id) return;
+        state.quests = state.quests.filter(q => q.id !== id);
+        persistState();
+        closeModal('modal-quest');
+        renderAll();
+        showToast('[QUEST DELETED]');
+      });
+
+      ['weekly-bars', 'matrix-grid'].forEach(elId => {
+        document.getElementById(elId).addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-jump]');
+          if (!btn) return;
+          selectedDate = btn.dataset.jump;
+          activeTab = 'quests';
+          renderAll();
+        });
+      });
+
+      document.getElementById('btn-open-levels-shortcut').addEventListener('click', () => {
+        activeSettingsTab = 'levels';
+        renderSettingsModal();
+        document.getElementById('modal-settings').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-new-reward').addEventListener('click', () => openRewardModal(null));
+
+      document.getElementById('rewards-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ract]');
+        if (!btn) return;
+        if (btn.dataset.ract === 'edit') openRewardModal(btn.dataset.id);
+        else if (btn.dataset.ract === 'redeem') redeemReward(btn.dataset.id, e);
+      });
+
+      document.getElementById('reward-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('r-id').value;
+        const title = document.getElementById('r-title').value.trim();
+        const description = document.getElementById('r-desc').value.trim();
+        const cost = Math.max(1, Number(document.getElementById('r-cost').value) || 50);
+        if (!title) return;
+
+        if (id) {
+          const r = state.rewards.find(item => item.id === id);
+          if (r) { r.title = title; r.description = description; r.cost = cost; }
+          showToast('[REWARD UPDATED]');
+        } else {
+          state.rewards.push({ id: uid('r'), title, description, cost });
+          showToast('[REWARD ADDED]');
+        }
+        playSciFiSound('click');
+        persistState();
+        closeModal('modal-reward');
+        renderAll();
+      });
+
+      document.getElementById('btn-delete-reward-modal').addEventListener('click', () => {
+        const id = document.getElementById('r-id').value;
+        if (!id) return;
+        state.rewards = state.rewards.filter(r => r.id !== id);
+        persistState();
+        closeModal('modal-reward');
+        renderAll();
+        showToast('[REWARD REMOVED]');
+      });
+
+      document.getElementById('btn-dismiss-celeb').addEventListener('click', () => {
+        document.getElementById('celebration-overlay').classList.add('hidden');
+        playSciFiSound('click');
+      });
+
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        renderSettingsModal();
+        document.getElementById('modal-settings').classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.stab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSettingsTab = btn.dataset.stab;
+          renderSettingsModal();
+        });
+      });
+
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.accent = btn.dataset.color;
+          document.getElementById('cfg-color-picker').value = btn.dataset.color;
+          applyTheme();
+          persistState();
+        });
+      });
+
+      document.getElementById('cfg-color-picker').addEventListener('input', (e) => {
+        state.settings.accent = e.target.value;
+        applyTheme();
+      });
+
+      document.getElementById('btn-save-general').addEventListener('click', () => {
+        state.settings.accent = document.getElementById('cfg-color-picker').value || '#00f0ff';
+        state.settings.title = document.getElementById('cfg-title').value.trim() || 'SYSTEM // DISCIPLINE';
+        state.settings.playerName = document.getElementById('cfg-player').value.trim() || 'HUNTER';
+        state.settings.currency = document.getElementById('cfg-currency').value.trim().toUpperCase() || 'XP';
+        state.settings.questsLabel = document.getElementById('cfg-quests-label').value.trim() || 'DAILY QUESTS';
+        state.settings.rewardsLabel = document.getElementById('cfg-rewards-label').value.trim() || 'REWARDS';
+        state.settings.showRewards = document.getElementById('cfg-show-rewards').checked;
+        state.settings.sound = document.getElementById('cfg-sound').checked;
+        state.lifetimeXp = Math.max(0, Number(document.getElementById('cfg-lifetime-xp').value) || 0);
+        state.points = Math.max(0, Number(document.getElementById('cfg-points-balance').value) || 0);
+        persistState();
+        renderAll();
+        closeModal('modal-settings');
+        showToast('[SYSTEM HUD SAVED]');
+      });
+
+      document.getElementById('btn-add-level').addEventListener('click', () => openLevelModal('level', null));
+      document.getElementById('btn-add-milestone').addEventListener('click', () => openLevelModal('milestone', null));
+
+      document.getElementById('cfg-levels-list').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-lv]');
+        if (editBtn) { openLevelModal('level', editBtn.dataset.editLv); return; }
+        const prevBtn = e.target.closest('[data-preview-lv]');
+        if (prevBtn) {
+          const lv = state.levels.find(x => x.id === prevBtn.dataset.previewLv);
+          if (lv) showCelebration(lv, 'PREVIEW // LEVEL ALERT', true);
+        }
+      });
+
+      document.getElementById('cfg-milestones-list').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-ms]');
+        if (editBtn) { openLevelModal('milestone', editBtn.dataset.editMs); return; }
+        const prevBtn = e.target.closest('[data-preview-ms]');
+        if (prevBtn) {
+          const ms = state.milestones.find(x => x.id === prevBtn.dataset.previewMs);
+          if (ms) showCelebration(ms, 'PREVIEW // MILESTONE', true);
+        }
+      });
+
+      document.getElementById('lv-color').addEventListener('input', (e) => {
+        document.getElementById('lv-color-hex').textContent = e.target.value.toUpperCase();
+      });
+
+      document.getElementById('btn-preview-level-modal').addEventListener('click', () => {
+        showCelebration({
+          title: document.getElementById('lv-title').value.trim() || 'AWAKENED',
+          headline: document.getElementById('lv-headline').value.trim() || '[LEVEL UP!]',
+          message: document.getElementById('lv-message').value.trim() || 'Previewing your custom system celebration.',
+          color: document.getElementById('lv-color').value || '#00f0ff',
+          style: document.getElementById('lv-style').value || 'shockwave'
+        }, 'LIVE PREVIEW', true);
+      });
+
+      document.getElementById('level-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const kind = document.getElementById('lv-kind').value;
+        const id = document.getElementById('lv-id').value;
+        const payload = {
+          title: document.getElementById('lv-title').value.trim() || 'RANK',
+          xp: Math.max(0, Number(document.getElementById('lv-xp').value) || 0),
+          headline: document.getElementById('lv-headline').value.trim() || '[LEVEL UP!]',
+          message: document.getElementById('lv-message').value.trim(),
+          color: document.getElementById('lv-color').value || '#00f0ff',
+          style: document.getElementById('lv-style').value || 'shockwave'
+        };
+        const list = kind === 'level' ? state.levels : state.milestones;
+        if (id) {
+          const existing = list.find(x => x.id === id);
+          if (existing) Object.assign(existing, payload);
+        } else {
+          list.push({ id: uid(kind === 'level' ? 'lv' : 'ms'), ...payload });
+        }
+        if (kind === 'level') sortLevelsInPlace(state.levels);
+        else state.milestones.sort((a, b) => (Number(a.xp) || 0) - (Number(b.xp) || 0));
+
+        persistState();
+        closeModal('modal-level');
+        renderSettingsModal();
+        renderAll();
+        showToast(kind === 'level' ? '[LEVEL SAVED]' : '[MILESTONE SAVED]');
+      });
+
+      document.getElementById('btn-delete-level-modal').addEventListener('click', () => {
+        const kind = document.getElementById('lv-kind').value;
+        const id = document.getElementById('lv-id').value;
+        if (!id) return;
+        if (kind === 'level') {
+          if (state.levels.length <= 1) return;
+          state.levels = state.levels.filter(x => x.id !== id);
+        } else {
+          state.milestones = state.milestones.filter(x => x.id !== id);
+        }
+        persistState();
+        closeModal('modal-level');
+        renderSettingsModal();
+        renderAll();
+        showToast('[TRIGGER DELETED]');
+      });
+
+      document.getElementById('btn-add-cat').addEventListener('click', () => {
+        const input = document.getElementById('new-cat-input');
+        const val = input.value.trim().toUpperCase();
+        if (!val) return;
+        if (!state.settings.categories.includes(val)) {
+          state.settings.categories.push(val);
+          persistState();
+          renderSettingsModal();
+          renderQuestsView();
+          showToast(`[TAG ADDED] ${val}`);
+        }
+        input.value = '';
+      });
+
+      document.getElementById('cfg-categories-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-cat]');
+        if (!btn) return;
+        if (state.settings.categories.length <= 1) { showToast('[KEEP AT LEAST 1 TAG]'); return; }
+        state.settings.categories.splice(Number(btn.dataset.delCat), 1);
+        persistState();
+        renderSettingsModal();
+        renderQuestsView();
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `system-hud-backup-${toDateKey(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('[BACKUP EXPORTED]');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.quests)) {
+              showToast('[INVALID BACKUP FILE]');
+              return;
+            }
+            state = migrateState(parsed);
+            await persistState();
+            renderAll();
+            closeModal('modal-settings');
+            showToast('[SYSTEM DATA RESTORED]');
+          } catch (err) {
+            showToast('[IMPORT FAILED]');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-ask').addEventListener('click', () => {
+        document.getElementById('reset-stage-1').classList.add('hidden');
+        document.getElementById('reset-stage-2').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+        document.getElementById('reset-stage-2').classList.add('hidden');
+        document.getElementById('reset-stage-1').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reset-confirm').addEventListener('click', async () => {
+        state = createDefaultState();
+        selectedDate = toDateKey(new Date());
+        activeCategory = 'ALL';
+        await persistState();
+        renderAll();
+        closeModal('modal-settings');
+        showToast('[SYSTEM INITIALIZED]');
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      ['modal-quest', 'modal-reward', 'modal-level', 'modal-settings'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      // ---------- Boot Sequence ----------
+      (async function boot() {
+        generateAppleTouchIconPNG();
+        mountStaticIcons();
+        state = await loadPersistedState();
+        renderAll();
+      })();
+    })();
+  </script>
+</body>
+</html>
