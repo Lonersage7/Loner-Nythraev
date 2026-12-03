@@ -9,9 +9,222 @@
   <meta name="theme-color" content="#000000" />
   <title>SYSTEM // Discipline HUD</title>
 
-  <!-- Gojo Satoru "Six Eyes" Self-Contained Inline SVG Icon -->
-  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20180%20180%22%20width=%22180%22%20height=%22180%22%3E%20%3Cdefs%3E%20%3CradialGradient%20id=%22eyeGlow%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2250%25%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22%23e0ffff%22%20stop-opacity=%221%22/%3E%20%3Cstop%20offset=%2232%25%22%20stop-color=%22%2300f0ff%22%20stop-opacity=%220.95%22/%3E%20%3Cstop%20offset=%2268%25%22%20stop-color=%22%230088ff%22%20stop-opacity=%220.45%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22%23000000%22%20stop-opacity=%220%22/%3E%20%3C/radialGradient%3E%20%3CradialGradient%20id=%22irisGrad%22%20cx=%2250%25%22%20cy=%2246%25%22%20r=%2252%25%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22%23e6ffff%22/%3E%20%3Cstop%20offset=%2238%25%22%20stop-color=%22%2300f0ff%22/%3E%20%3Cstop%20offset=%2278%25%22%20stop-color=%22%230077cc%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22%23001b33%22/%3E%20%3C/radialGradient%3E%20%3ClinearGradient%20id=%22blindfoldGrad%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22%23141821%22/%3E%20%3Cstop%20offset=%2250%25%22%20stop-color=%22%23090b10%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22%23161b26%22/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%22glow%22%20x=%22-40%25%22%20y=%22-40%25%22%20width=%22180%25%22%20height=%22180%25%22%3E%20%3CfeGaussianBlur%20stdDeviation=%224.5%22%20result=%22blur%22/%3E%20%3CfeMerge%3E%20%3CfeMergeNode%20in=%22blur%22/%3E%20%3CfeMergeNode%20in=%22SourceGraphic%22/%3E%20%3C/feMerge%3E%20%3C/filter%3E%20%3C/defs%3E%20%3C%21--%20Deep%20Void-Black%20Background%20--%3E%20%3Crect%20width=%22180%22%20height=%22180%22%20fill=%22%23000000%22/%3E%20%3C%21--%20Subtle%20Ambient%20Six-Eyes%20Aura%20Behind%20Eye%20--%3E%20%3Ccircle%20cx=%2296%22%20cy=%2296%22%20r=%2248%22%20fill=%22url(%23eyeGlow)%22%20opacity=%220.55%22/%3E%20%3C%21--%20Stylized%20Spiky%20White%20Hair%20(Fragmented%20High-Contrast%20Anime%20Locks)%20--%3E%20%3Cg%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-linecap=%22square%22%20stroke-linejoin=%22miter%22%3E%20%3C%21--%20Upper%20Crown%20Spikes%20--%3E%20%3Cpath%20d=%22M22%2086%20L34%2048%20L48%2064%20L54%2024%20L74%2052%20L88%2016%20L104%2050%20L124%2022%20L128%2058%20L152%2038%20L142%2074%20L164%2068%20L148%2092%22%20stroke-width=%223.2%22/%3E%20%3C%21--%20Inner%20Fragmented%20Hair%20Strands%20Framing%20Forehead%20--%3E%20%3Cpath%20d=%22M40%2072%20L58%2046%20L68%2074%20L84%2036%20L94%2072%20L112%2042%20L116%2074%20L136%2056%20L132%2082%22%20stroke-width=%222.2%22%20opacity=%220.9%22/%3E%20%3C%21--%20Sharp%20White%20Accent%20Shards%20--%3E%20%3Cpolygon%20points=%2288,16%2096,46%2082,42%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.92%22/%3E%20%3Cpolygon%20points=%2254,24%2064,52%2052,48%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.88%22/%3E%20%3Cpolygon%20points=%22124,22%20122,52%20112,46%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.88%22/%3E%20%3Cpolygon%20points=%2234,48%2046,66%2036,68%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.78%22/%3E%20%3Cpolygon%20points=%22152,38%20142,66%20134,58%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.78%22/%3E%20%3C/g%3E%20%3C%21--%20Wrapped%20Blindfold%20Pulled%20Down%20Under%20the%20Visible%20Eye%20--%3E%20%3Cpath%20d=%22M14%20118%20Q62%20114%2096%20121%20Q132%20128%20166%20108%20L166%20160%20Q114%20170%2064%20162%20Q34%20157%2014%20150%20Z%22%20fill=%22url(%23blindfoldGrad)%22%20stroke=%22%23ffffff%22%20stroke-width=%221.6%22%20stroke-opacity=%220.45%22/%3E%20%3C%21--%20Blindfold%20Cloth%20Fold%20Lines%20--%3E%20%3Cpath%20d=%22M20%20132%20Q74%20128%20160%20124%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.2%22%20stroke-opacity=%220.28%22/%3E%20%3Cpath%20d=%22M24%20144%20Q86%20146%20158%20136%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.1%22%20stroke-opacity=%220.22%22/%3E%20%3Cpath%20d=%22M14%20118%20Q54%20114%2082%20119%22%20fill=%22none%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.4%22%20stroke-opacity=%220.45%22/%3E%20%3C%21--%20Left%20Side%20Blindfold%20Edge%20/%20Shadowed%20Brow%20Suggestion%20--%3E%20%3Cpath%20d=%22M24%2098%20Q42%2090%2058%2094%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.8%22%20stroke-opacity=%220.5%22/%3E%20%3C%21--%20Piercing%20Six%20Eyes%20(Single%20Visible%20Blue%20Eye)%20--%3E%20%3Cg%20filter=%22url(%23glow)%22%3E%20%3C%21--%20Eye%20Sclera%20/%20Almond%20Silhouette%20--%3E%20%3Cpath%20d=%22M62%2097%20Q96%2076%20132%2095%20Q98%20114%2062%2097%20Z%22%20fill=%22%23031220%22%20stroke=%22%2300f0ff%22%20stroke-width=%222.2%22/%3E%20%3C%21--%20Electric%20Blue%20Iris%20--%3E%20%3Ccircle%20cx=%2297%22%20cy=%2296%22%20r=%2214.5%22%20fill=%22url(%23irisGrad)%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.8%22/%3E%20%3C%21--%20Crystalline%20Six-Eyes%20Inner%20Ring%20--%3E%20%3Ccircle%20cx=%2297%22%20cy=%2296%22%20r=%229.5%22%20fill=%22none%22%20stroke=%22%23b8ffff%22%20stroke-width=%221.1%22%20stroke-dasharray=%223%202%22%20opacity=%220.9%22/%3E%20%3C%21--%20Pupil%20Core%20--%3E%20%3Ccircle%20cx=%2297%22%20cy=%2296%22%20r=%224.6%22%20fill=%22%23001122%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.2%22/%3E%20%3C%21--%20Sharp%20White%20Anime%20Catchlights%20--%3E%20%3Ccircle%20cx=%2292%22%20cy=%2291%22%20r=%222.7%22%20fill=%22%23ffffff%22/%3E%20%3Ccircle%20cx=%22102%22%20cy=%22100%22%20r=%221.4%22%20fill=%22%23ffffff%22%20opacity=%220.9%22/%3E%20%3C/g%3E%20%3C%21--%20Crisp%20White%20Upper%20Eyelash%20/%20Brow%20Line%20--%3E%20%3Cpath%20d=%22M58%2096%20Q96%2070%20136%2093%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22/%3E%20%3Cpath%20d=%22M68%2084%20Q97%2073%20128%2082%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.5%22%20stroke-opacity=%220.75%22%20stroke-linecap=%22round%22/%3E%20%3C%21--%20Lower%20Lid%20Highlight%20--%3E%20%3Cpath%20d=%22M72%20104%20Q97%20111%20124%20102%22%20fill=%22none%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.4%22%20stroke-opacity=%220.85%22%20stroke-linecap=%22round%22/%3E%20%3C/svg%3E" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20180%20180%22%20width=%22180%22%20height=%22180%22%3E%20%3Cdefs%3E%20%3CradialGradient%20id=%22eyeGlow%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2250%25%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22%23e0ffff%22%20stop-opacity=%221%22/%3E%20%3Cstop%20offset=%2232%25%22%20stop-color=%22%2300f0ff%22%20stop-opacity=%220.95%22/%3E%20%3Cstop%20offset=%2268%25%22%20stop-color=%22%230088ff%22%20stop-opacity=%220.45%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22%23000000%22%20stop-opacity=%220%22/%3E%20%3C/radialGradient%3E%20%3CradialGradient%20id=%22irisGrad%22%20cx=%2250%25%22%20cy=%2246%25%22%20r=%2252%25%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22%23e6ffff%22/%3E%20%3Cstop%20offset=%2238%25%22%20stop-color=%22%2300f0ff%22/%3E%20%3Cstop%20offset=%2278%25%22%20stop-color=%22%230077cc%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22%23001b33%22/%3E%20%3C/radialGradient%3E%20%3ClinearGradient%20id=%22blindfoldGrad%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22%23141821%22/%3E%20%3Cstop%20offset=%2250%25%22%20stop-color=%22%23090b10%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22%23161b26%22/%3E%20%3C/linearGradient%3E%20%3Cfilter%20id=%22glow%22%20x=%22-40%25%22%20y=%22-40%25%22%20width=%22180%25%22%20height=%22180%25%22%3E%20%3CfeGaussianBlur%20stdDeviation=%224.5%22%20result=%22blur%22/%3E%20%3CfeMerge%3E%20%3CfeMergeNode%20in=%22blur%22/%3E%20%3CfeMergeNode%20in=%22SourceGraphic%22/%3E%20%3C/feMerge%3E%20%3C/filter%3E%20%3C/defs%3E%20%3C%21--%20Deep%20Void-Black%20Background%20--%3E%20%3Crect%20width=%22180%22%20height=%22180%22%20fill=%22%23000000%22/%3E%20%3C%21--%20Subtle%20Ambient%20Six-Eyes%20Aura%20Behind%20Eye%20--%3E%20%3Ccircle%20cx=%2296%22%20cy=%2296%22%20r=%2248%22%20fill=%22url(%23eyeGlow)%22%20opacity=%220.55%22/%3E%20%3C%21--%20Stylized%20Spiky%20White%20Hair%20(Fragmented%20High-Contrast%20Anime%20Locks)%20--%3E%20%3Cg%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-linecap=%22square%22%20stroke-linejoin=%22miter%22%3E%20%3C%21--%20Upper%20Crown%20Spikes%20--%3E%20%3Cpath%20d=%22M22%2086%20L34%2048%20L48%2064%20L54%2024%20L74%2052%20L88%2016%20L104%2050%20L124%2022%20L128%2058%20L152%2038%20L142%2074%20L164%2068%20L148%2092%22%20stroke-width=%223.2%22/%3E%20%3C%21--%20Inner%20Fragmented%20Hair%20Strands%20Framing%20Forehead%20--%3E%20%3Cpath%20d=%22M40%2072%20L58%2046%20L68%2074%20L84%2036%20L94%2072%20L112%2042%20L116%2074%20L136%2056%20L132%2082%22%20stroke-width=%222.2%22%20opacity=%220.9%22/%3E%20%3C%21--%20Sharp%20White%20Accent%20Shards%20--%3E%20%3Cpolygon%20points=%2288,16%2096,46%2082,42%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.92%22/%3E%20%3Cpolygon%20points=%2254,24%2064,52%2052,48%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.88%22/%3E%20%3Cpolygon%20points=%22124,22%20122,52%20112,46%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.88%22/%3E%20%3Cpolygon%20points=%2234,48%2046,66%2036,68%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.78%22/%3E%20%3Cpolygon%20points=%22152,38%20142,66%20134,58%22%20fill=%22%23ffffff%22%20stroke=%22none%22%20opacity=%220.78%22/%3E%20%3C/g%3E%20%3C%21--%20Wrapped%20Blindfold%20Pulled%20Down%20Under%20the%20Visible%20Eye%20--%3E%20%3Cpath%20d=%22M14%20118%20Q62%20114%2096%20121%20Q132%20128%20166%20108%20L166%20160%20Q114%20170%2064%20162%20Q34%20157%2014%20150%20Z%22%20fill=%22url(%23blindfoldGrad)%22%20stroke=%22%23ffffff%22%20stroke-width=%221.6%22%20stroke-opacity=%220.45%22/%3E%20%3C%21--%20Blindfold%20Cloth%20Fold%20Lines%20--%3E%20%3Cpath%20d=%22M20%20132%20Q74%20128%20160%20124%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.2%22%20stroke-opacity=%220.28%22/%3E%20%3Cpath%20d=%22M24%20144%20Q86%20146%20158%20136%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.1%22%20stroke-opacity=%220.22%22/%3E%20%3Cpath%20d=%22M14%20118%20Q54%20114%2082%20119%22%20fill=%22none%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.4%22%20stroke-opacity=%220.45%22/%3E%20%3C%21--%20Left%20Side%20Blindfold%20Edge%20/%20Shadowed%20Brow%20Suggestion%20--%3E%20%3Cpath%20d=%22M24%2098%20Q42%2090%2058%2094%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.8%22%20stroke-opacity=%220.5%22/%3E%20%3C%21--%20Piercing%20Six%20Eyes%20(Single%20Visible%20Blue%20Eye)%20--%3E%20%3Cg%20filter=%22url(%23glow)%22%3E%20%3C%21--%20Eye%20Sclera%20/%20Almond%20Silhouette%20--%3E%20%3Cpath%20d=%22M62%2097%20Q96%2076%20132%2095%20Q98%20114%2062%2097%20Z%22%20fill=%22%23031220%22%20stroke=%22%2300f0ff%22%20stroke-width=%222.2%22/%3E%20%3C%21--%20Electric%20Blue%20Iris%20--%3E%20%3Ccircle%20cx=%2297%22%20cy=%2296%22%20r=%2214.5%22%20fill=%22url(%23irisGrad)%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.8%22/%3E%20%3C%21--%20Crystalline%20Six-Eyes%20Inner%20Ring%20--%3E%20%3Ccircle%20cx=%2297%22%20cy=%2296%22%20r=%229.5%22%20fill=%22none%22%20stroke=%22%23b8ffff%22%20stroke-width=%221.1%22%20stroke-dasharray=%223%202%22%20opacity=%220.9%22/%3E%20%3C%21--%20Pupil%20Core%20--%3E%20%3Ccircle%20cx=%2297%22%20cy=%2296%22%20r=%224.6%22%20fill=%22%23001122%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.2%22/%3E%20%3C%21--%20Sharp%20White%20Anime%20Catchlights%20--%3E%20%3Ccircle%20cx=%2292%22%20cy=%2291%22%20r=%222.7%22%20fill=%22%23ffffff%22/%3E%20%3Ccircle%20cx=%22102%22%20cy=%22100%22%20r=%221.4%22%20fill=%22%23ffffff%22%20opacity=%220.9%22/%3E%20%3C/g%3E%20%3C%21--%20Crisp%20White%20Upper%20Eyelash%20/%20Brow%20Line%20--%3E%20%3Cpath%20d=%22M58%2096%20Q96%2070%20136%2093%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22/%3E%20%3Cpath%20d=%22M68%2084%20Q97%2073%20128%2082%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.5%22%20stroke-opacity=%220.75%22%20stroke-linecap=%22round%22/%3E%20%3C%21--%20Lower%20Lid%20Highlight%20--%3E%20%3Cpath%20d=%22M72%20104%20Q97%20111%20124%20102%22%20fill=%22none%22%20stroke=%22%2300f0ff%22%20stroke-width=%221.4%22%20stroke-opacity=%220.85%22%20stroke-linecap=%22round%22/%3E%20%3C/svg%3E" />
+  <!-- Gojo Satoru "Six Eyes" iOS PNG Icon (Generated Immediately via Offscreen 180x180 Canvas) -->
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon" rel="icon" type="image/png" href="" />
+  <script>
+    (function () {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // 1. Deep void-black background
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 2. Ambient electric-cyan glow behind Six Eyes
+        var aura = ctx.createRadialGradient(97, 96, 6, 97, 96, 56);
+        aura.addColorStop(0, 'rgba(0, 240, 255, 0.52)');
+        aura.addColorStop(0.5, 'rgba(0, 136, 255, 0.18)');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 3. Sharp white spiky hair silhouette & fragmented locks
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineCap = 'square';
+        ctx.lineJoin = 'miter';
+
+        // Crown spikes outline
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(22, 86); ctx.lineTo(34, 48); ctx.lineTo(48, 64);
+        ctx.lineTo(54, 24); ctx.lineTo(74, 52); ctx.lineTo(88, 16);
+        ctx.lineTo(104, 50); ctx.lineTo(124, 22); ctx.lineTo(128, 58);
+        ctx.lineTo(152, 38); ctx.lineTo(142, 74); ctx.lineTo(164, 68);
+        ctx.lineTo(148, 92);
+        ctx.stroke();
+
+        // Inner fragmented forehead strands
+        ctx.lineWidth = 2.2;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(40, 72); ctx.lineTo(58, 46); ctx.lineTo(68, 74);
+        ctx.lineTo(84, 36); ctx.lineTo(94, 72); ctx.lineTo(112, 42);
+        ctx.lineTo(116, 74); ctx.lineTo(136, 56); ctx.lineTo(132, 82);
+        ctx.stroke();
+
+        // High-contrast white hair shards
+        var shards = [
+          [[88,16],[96,46],[82,42], 0.94],
+          [[54,24],[64,52],[52,48], 0.90],
+          [[124,22],[122,52],[112,46], 0.90],
+          [[34,48],[46,66],[36,68], 0.80],
+          [[152,38],[142,66],[134,58], 0.80]
+        ];
+        ctx.fillStyle = '#ffffff';
+        for (var i = 0; i < shards.length; i++) {
+          var s = shards[i];
+          ctx.globalAlpha = s[3];
+          ctx.beginPath();
+          ctx.moveTo(s[0][0], s[0][1]);
+          ctx.lineTo(s[1][0], s[1][1]);
+          ctx.lineTo(s[2][0], s[2][1]);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 4. Dark wrapped blindfold pulled down below the visible eye
+        ctx.save();
+        var bfGrad = ctx.createLinearGradient(14, 108, 166, 166);
+        bfGrad.addColorStop(0, '#161b26');
+        bfGrad.addColorStop(0.5, '#090b10');
+        bfGrad.addColorStop(1, '#181e2c');
+        ctx.fillStyle = bfGrad;
+        ctx.beginPath();
+        ctx.moveTo(14, 118);
+        ctx.quadraticCurveTo(62, 114, 96, 121);
+        ctx.quadraticCurveTo(132, 128, 166, 108);
+        ctx.lineTo(166, 160);
+        ctx.quadraticCurveTo(114, 170, 64, 162);
+        ctx.quadraticCurveTo(34, 157, 14, 150);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Cloth fold highlights
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(20, 132); ctx.quadraticCurveTo(74, 128, 160, 124);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(24, 144); ctx.quadraticCurveTo(86, 146, 158, 136);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(14, 118); ctx.quadraticCurveTo(54, 114, 82, 119);
+        ctx.stroke();
+
+        // Shadowed left brow hint
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(24, 98); ctx.quadraticCurveTo(42, 90, 58, 94);
+        ctx.stroke();
+        ctx.restore();
+
+        // 5. Glowing Electric-Cyan "Six Eyes"
+        ctx.save();
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 16;
+
+        // Almond sclera silhouette
+        ctx.fillStyle = '#031220';
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(62, 97);
+        ctx.quadraticCurveTo(96, 76, 132, 95);
+        ctx.quadraticCurveTo(98, 114, 62, 97);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Outer electric-cyan iris
+        var irisGrad = ctx.createRadialGradient(97, 94, 2, 97, 96, 15);
+        irisGrad.addColorStop(0, '#e6ffff');
+        irisGrad.addColorStop(0.38, '#00f0ff');
+        irisGrad.addColorStop(0.78, '#0077cc');
+        irisGrad.addColorStop(1, '#001b33');
+        ctx.fillStyle = irisGrad;
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(97, 96, 14.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Concentric crystalline iris rings
+        ctx.shadowBlur = 6;
+        ctx.strokeStyle = 'rgba(184, 255, 255, 0.92)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.arc(97, 96, 10.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(224, 255, 255, 0.78)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(97, 96, 7.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dark cyan pupil core
+        ctx.fillStyle = '#001122';
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(97, 96, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sharp white anime catchlights
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(92, 91, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.arc(102, 100, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 6. Crisp white upper eyelash / brow & cyan lower lid highlight
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(58, 96); ctx.quadraticCurveTo(96, 70, 136, 93);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(68, 84); ctx.quadraticCurveTo(97, 73, 128, 82);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.88)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(72, 104); ctx.quadraticCurveTo(97, 111, 124, 102);
+        ctx.stroke();
+        ctx.restore();
+
+        var pngDataUrl = canvas.toDataURL('image/png');
+        var appleIcon = document.getElementById('apple-touch-icon');
+        if (appleIcon) appleIcon.href = pngDataUrl;
+        var favIcon = document.getElementById('favicon');
+        if (favIcon) favIcon.href = pngDataUrl;
+      } catch (e) {}
+    })();
+  </script>
 
   <style>
     :root {
